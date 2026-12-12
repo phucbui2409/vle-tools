@@ -424,3 +424,14 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# --- VLE-Tool specific rules ---
+.env
+.env.*
+!.env.example
+.pytest_cache/
+tmp_downloads/
+*.cookie
+*.cookies
+storage_state*.json
+*vle_session*
