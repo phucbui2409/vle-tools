@@ -8,6 +8,7 @@ import redis as redis_sync
 
 from backend.core.config import get_settings
 from backend.core.database import check_database_connection
+from backend.routers import admin as admin_router
 from backend.routers import assets as assets_router
 from backend.routers import auth as auth_router
 from backend.routers import courses as courses_router
@@ -36,6 +37,7 @@ app.include_router(scans_router.router)
 app.include_router(markdown_router.router)
 app.include_router(profiles_router.router)
 app.include_router(assets_router.router)
+app.include_router(admin_router.router)
 
 
 @app.get("/api/v1/health", tags=["System"])
