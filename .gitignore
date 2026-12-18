@@ -430,8 +430,13 @@ FodyWeavers.xsd
 .env.*
 !.env.example
 .pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
 tmp_downloads/
+assets_data/
 *.cookie
 *.cookies
 storage_state*.json
 *vle_session*
+*.pyo
