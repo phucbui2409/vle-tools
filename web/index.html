@@ -3,12 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VLE-Tool — VLE HCMUE Course Scanner</title>
+  <title>Bảng điều khiển — VLE-Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
-<body>
-  <main>
-    <h1>VLE-Tool</h1>
-    <p>He thong quet khoa hoc VLE HCMUE &amp; xuat tep Markdown tom tat chi tiet.</p>
+<body class="min-h-screen bg-slate-50">
+  <div id="app-header"></div>
+  <main class="mx-auto max-w-7xl px-4 py-8">
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h1 class="text-xl font-bold text-slate-900">VLE-Tool — Quét khóa học VLE HCMUE</h1>
+      <p class="mt-2 text-sm text-slate-600">
+        Kết nối phiên <code>vle.hcmue.edu.vn</code> và đồng bộ danh sách <strong>My Courses</strong>
+        để tạo tệp Markdown tóm tắt chi tiết.
+      </p>
+    </section>
   </main>
+  <script type="module">
+    import { initAppShell } from "/js/pages/layout.js";
+    initAppShell("dashboard");
+  </script>
 </body>
 </html>
