@@ -24,33 +24,12 @@
       <strong>tự động liên kết phiên VLE</strong> và <strong>đồng bộ My Courses</strong> ngay lập tức.
     </div>
 
-    <div class="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium" role="tablist">
-      <button
-        id="tab-vle-account"
-        type="button"
-        role="tab"
-        aria-selected="true"
-        class="rounded-lg bg-white py-2 text-blue-700 shadow-sm transition"
-      >
-        Tài khoản VLE
-      </button>
-      <button
-        id="tab-vle-cookie"
-        type="button"
-        role="tab"
-        aria-selected="false"
-        class="rounded-lg py-2 text-slate-600 transition"
-      >
-        Nạp Cookie VLE
-      </button>
-    </div>
-
     <div id="auth-alert" class="mt-4 hidden rounded-lg border px-3 py-2 text-sm" role="alert"></div>
     <p id="caps-warning" class="mt-2 hidden text-xs font-medium text-amber-600">
       Lưu ý: Phím Caps Lock đang bật.
     </p>
 
-    <!-- Tab 1: Dang nhap truc tiep bang tai khoan VLE HCMUE -->
+    <!-- Form duy nhat: Dang nhap truc tiep bang tai khoan VLE HCMUE -->
     <form id="login-form" class="mt-5 space-y-4">
       <div>
         <label for="login-username" class="block text-sm font-medium text-slate-700">
@@ -101,47 +80,9 @@
       </button>
     </form>
 
-    <!-- Tab 2: Dang nhap & lien ket bang Cookie VLE (du phong khong can mat khau) -->
-    <form id="cookie-login-form" class="mt-5 hidden space-y-3.5">
-      <div>
-        <label for="cookie-login-input" class="block text-sm font-medium text-slate-700">
-          Chuỗi Cookie hoặc JSON Cookies từ <code>vle.hcmue.edu.vn</code>
-        </label>
-        <textarea
-          id="cookie-login-input"
-          rows="4"
-          required
-          placeholder="CAKEPHP=...; csrfToken=... hoặc mảng JSON cookies"
-          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs focus:border-blue-600 focus:outline-none"
-        ></textarea>
-      </div>
-      <div>
-        <label for="cookie-login-username" class="block text-xs font-medium text-slate-600">
-          MSSV / Tên gợi nhớ (tùy chọn — giúp giữ chung lịch sử quét giữa các lần)
-        </label>
-        <input
-          id="cookie-login-username"
-          type="text"
-          placeholder="VD: 4801104001"
-          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
-        />
-      </div>
-      <label class="flex items-center gap-2 text-xs text-slate-600">
-        <input id="cookie-verify-live" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
-        Xác thực trực tiếp Cookie với <code>vle.hcmue.edu.vn</code>
-      </label>
-      <button
-        id="btn-cookie-login-submit"
-        type="submit"
-        class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
-      >
-        Đăng nhập bằng Cookie VLE
-      </button>
-    </form>
-
     <p class="mt-5 border-t border-slate-100 pt-4 text-[11px] leading-relaxed text-slate-500">
       <strong>Bảo mật Zero-Plaintext:</strong> Mật khẩu VLE chỉ được dùng 1 lần trên RAM để xác thực với
-      <code>vle.hcmue.edu.vn</code> và xóa sạch ngay lập tức; cookie phiên được mã hóa AES-256 trên Redis RAM và tự hủy sau 30 phút.
+      <code>vle.hcmue.edu.vn</code> và xóa sạch ngay lập tức; phiên làm việc được mã hóa AES-256 trên Redis RAM và tự hủy sau 30 phút.
     </p>
   </div>
 
