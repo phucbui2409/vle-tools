@@ -21,7 +21,7 @@ logs:
 	docker compose logs -f --tail=100 fastapi caddy
 
 seed:
-	docker compose exec -T fastapi python scripts/seed.py
+	docker compose exec -T -e PYTHONPATH=/app fastapi python scripts/seed.py
 
 db-reset:
 	docker compose down -v
