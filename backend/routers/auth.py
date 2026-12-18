@@ -24,6 +24,7 @@ from backend.schemas.auth import (
     UserOut,
 )
 from backend.services.audit_service import record_audit_log
+from backend.services.vle_session_service import revoke_vle_session
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 
@@ -164,7 +165,8 @@ def logout(
     current_user: NguoiDung = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
-    """Ghi nhan su kien dang xuat (phien VLE tren Redis se duoc thu hoi dong thoi tu Ngay 09)."""
+    """Thu hoi phien VLE tren Redis RAM va ghi nhan su kien dang xuat."""
+    revoke_vle_session(current_user.id)
     record_audit_log(
         db,
         actor_username=current_user.ten_dang_nhap,
@@ -172,7 +174,7 @@ def logout(
         action="LOGOUT",
         target_entity="nguoi_dung",
         target_id=current_user.id,
-        summary="Dang xuat khoi he thong",
+        summary="Dang xuat khoi he thong va thu hoi phien VLE tam",
     )
     db.commit()
     return MessageResponse(message="Đăng xuất thành công.")
