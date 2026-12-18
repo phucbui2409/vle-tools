@@ -9,6 +9,7 @@ from arq.connections import RedisSettings
 
 from backend.core.config import get_settings
 from backend.services.audit_service import install_log_redaction
+from backend.worker.tasks import run_resummarize_pipeline, run_scan_pipeline
 
 logger = logging.getLogger("vle_worker")
 
@@ -35,7 +36,7 @@ def get_arq_redis_settings() -> RedisSettings:
 
 
 class WorkerSettings:
-    functions = [worker_ping]
+    functions = [worker_ping, run_scan_pipeline, run_resummarize_pipeline]
     redis_settings = get_arq_redis_settings()
     on_startup = startup
     on_shutdown = shutdown
