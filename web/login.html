@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — VLE-Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+  <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-sm font-bold text-white">
+        VT
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">VLE-Tool HCMUE</h1>
+        <p class="text-xs text-slate-500">Quét khóa học VLE &amp; xuất Markdown tóm tắt chi tiết</p>
+      </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium" role="tablist">
+      <button
+        id="tab-login"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        class="rounded-lg bg-white py-2 text-blue-700 shadow-sm transition"
+      >
+        Đăng nhập
+      </button>
+      <button
+        id="tab-register"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        class="rounded-lg py-2 text-slate-600 transition"
+      >
+        Đăng ký
+      </button>
+    </div>
+
+    <div id="auth-alert" class="mt-4 hidden rounded-lg border px-3 py-2 text-sm" role="alert"></div>
+    <p id="caps-warning" class="mt-2 hidden text-xs font-medium text-amber-600">
+      Lưu ý: Phím Caps Lock đang bật.
+    </p>
+
+    <form id="login-form" class="mt-5 space-y-4">
+      <div>
+        <label for="login-username" class="block text-sm font-medium text-slate-700">
+          Tên đăng nhập hoặc Email
+        </label>
+        <input
+          id="login-username"
+          type="text"
+          autocomplete="username"
+          required
+          placeholder="VD: sv_hcmue hoặc email@hcmue.edu.vn"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="login-password" class="block text-sm font-medium text-slate-700">Mật khẩu</label>
+          <button
+            type="button"
+            data-toggle-password="login-password"
+            class="text-xs font-medium text-blue-700 hover:underline"
+          >
+            Hiện
+          </button>
+        </div>
+        <input
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="••••••••"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+      >
+        Đăng nhập
+      </button>
+    </form>
+
+    <form id="register-form" class="mt-5 hidden space-y-3.5">
+      <div>
+        <label for="reg-fullname" class="block text-sm font-medium text-slate-700">Họ và tên</label>
+        <input
+          id="reg-fullname"
+          type="text"
+          required
+          placeholder="Nguyễn Văn An"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+        />
+      </div>
+      <div>
+        <label for="reg-username" class="block text-sm font-medium text-slate-700">Tên đăng nhập</label>
+        <input
+          id="reg-username"
+          type="text"
+          required
+          minlength="3"
+          placeholder="sv_hcmue"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+        />
+      </div>
+      <div>
+        <label for="reg-email" class="block text-sm font-medium text-slate-700">Email</label>
+        <input
+          id="reg-email"
+          type="email"
+          required
+          placeholder="an.nv@hcmue.edu.vn"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+        />
+      </div>
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="reg-password" class="block text-sm font-medium text-slate-700">
+            Mật khẩu (tối thiểu 8 ký tự)
+          </label>
+          <button
+            type="button"
+            data-toggle-password="reg-password"
+            class="text-xs font-medium text-blue-700 hover:underline"
+          >
+            Hiện
+          </button>
+        </div>
+        <input
+          id="reg-password"
+          type="password"
+          required
+          minlength="8"
+          placeholder="••••••••"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+        />
+      </div>
+      <button
+        type="submit"
+        class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+      >
+        Tạo tài khoản
+      </button>
+    </form>
+
+    <p class="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+      Tài khoản ứng dụng tách biệt hoàn toàn với tài khoản cổng trường <code>vle.hcmue.edu.vn</code>.
+    </p>
+  </div>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

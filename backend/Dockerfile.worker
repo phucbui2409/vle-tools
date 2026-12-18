@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/playwright/python:v1.49.0-noble
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    tesseract-ocr \
+    tesseract-ocr-vie \
+    poppler-utils \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements-api.txt /app/requirements-api.txt
+COPY backend/requirements-worker.txt /app/requirements-worker.txt
+RUN pip install --no-cache-dir -r /app/requirements-worker.txt
+
+COPY backend /app/backend
+
+RUN mkdir -p /app/assets_data /app/tmp_downloads
+
+CMD ["arq", "backend.worker.settings.WorkerSettings"]

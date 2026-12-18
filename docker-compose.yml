@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vle_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vle_tool}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5435}:5432"
+    networks:
+      - vle_internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-vle_tool}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: vle_redis
+    restart: unless-stopped
+    # Tat hoan toan RDB/AOF de cookie phien VLE ma hoa chi ton tai tren RAM
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks:
+      - vle_internal_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.api
+    container_name: vle_fastapi
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app/backend
+      - ./tests:/app/tests:ro
+      - ./scripts:/app/scripts:ro
+      - ./Caddyfile:/app/Caddyfile:ro
+      - asset_data:/app/assets_data
+    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - vle_internal_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.worker
+    container_name: vle_worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app/backend
+      - ./tests:/app/tests:ro
+      - ./scripts:/app/scripts:ro
+      - ./db:/app/db:ro
+      - ./web:/app/web:ro
+      - ./docs:/app/docs:ro
+      - ./Caddyfile:/app/Caddyfile:ro
+      - ./README.md:/app/README.md:ro
+      - ./.gitignore:/app/.gitignore:ro
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
+      - asset_data:/app/assets_data
+    command: ["arq", "backend.worker.settings.WorkerSettings"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - vle_internal_net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: vle_caddy
+    restart: unless-stopped
+    ports:
+      - "${CADDY_HTTP_PORT:-8088}:80"
+      - "${CADDY_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    networks:
+      - vle_internal_net
+
+volumes:
+  postgres_data:
+  asset_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  vle_internal_net:
+    driver: bridge

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trình xem &amp; Chỉnh sửa Markdown — VLE-Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <!-- Markdown + XSS Sanitizer + KaTeX + Mermaid + Highlight.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.3.0/dist/mermaid.min.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="app-header"></div>
+
+  <main class="mx-auto max-w-7xl space-y-5 px-4 py-6">
+    <div id="viewer-banner" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+
+    <!-- Top Metadata & Toolbar -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="viewer-doc-title" class="truncate text-lg font-bold text-slate-900">
+              Trình xem tài liệu Markdown
+            </h1>
+            <span id="viewer-version-badge" class="hidden rounded-full bg-blue-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-blue-700"></span>
+          </div>
+          <p id="viewer-meta-line" class="text-xs text-slate-500">Đang tải tài liệu...</p>
+        </div>
+
+        <div id="viewer-toolbar-actions" class="flex flex-wrap items-center gap-2">
+          <select id="viewer-doc-selector" class="max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
+            <option value="">Chọn tài liệu Markdown...</option>
+          </select>
+          <button id="btn-toggle-split" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Split Editor
+          </button>
+          <button id="btn-save-markdown" type="button" class="hidden rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+            Lưu thay đổi
+          </button>
+          <button id="btn-open-resummarize" type="button" class="rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+            Tái tóm tắt
+          </button>
+          <button id="btn-copy-md" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Copy .md
+          </button>
+          <button id="btn-download-md-b64" type="button" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+            Tải .md (Base64)
+          </button>
+          <button id="btn-download-zip" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+            Xuất .zip
+          </button>
+          <a href="/index.html" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            &larr; Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Quality / Metrics Strip -->
+      <div id="viewer-metrics-bar" class="mt-4 hidden grid-cols-2 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-4">
+        <div class="rounded-lg bg-slate-50 px-3 py-2">
+          <div class="text-[11px] text-slate-500">Từ gốc / Bản tóm tắt</div>
+          <div id="metric-words" class="font-mono text-sm font-bold text-slate-900">—</div>
+        </div>
+        <div class="rounded-lg bg-slate-50 px-3 py-2">
+          <div class="text-[11px] text-slate-500">Tỷ lệ nén</div>
+          <div id="metric-compression" class="font-mono text-sm font-bold text-blue-700">—</div>
+        </div>
+        <div class="rounded-lg bg-slate-50 px-3 py-2">
+          <div class="text-[11px] text-slate-500">Độ phủ học liệu hiệu dụng</div>
+          <div id="metric-coverage" class="font-mono text-sm font-bold text-emerald-700">—</div>
+        </div>
+        <div class="rounded-lg bg-slate-50 px-3 py-2">
+          <div class="text-[11px] text-slate-500">Checksum SHA-256</div>
+          <div id="metric-sha256" class="truncate font-mono text-xs font-semibold text-slate-700">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Viewer Layout: Left TOC + Preview (+ Split Editor Mount Day 39) -->
+    <div id="viewer-workspace" class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- TOC Sidebar -->
+      <aside id="viewer-toc-sidebar" class="lg:col-span-3">
+        <div class="sticky top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Mục lục nhanh</h2>
+          <nav id="viewer-toc-nav" class="mt-3 max-h-[70vh] space-y-1 overflow-y-auto text-xs"></nav>
+        </div>
+      </aside>
+
+      <!-- Editor Pane (Hidden by default; enabled in Day 39 Split Mode) -->
+      <section id="viewer-editor-pane" class="hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Trình soạn thảo Markdown</h2>
+          <span id="editor-dirty-badge" class="hidden rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Chưa lưu</span>
+        </div>
+        <textarea
+          id="markdown-editor-textarea"
+          spellcheck="false"
+          class="h-[72vh] w-full resize-none rounded-xl border border-slate-300 bg-slate-950 p-3 font-mono text-xs leading-6 text-slate-100 focus:border-blue-500 focus:outline-none"
+        ></textarea>
+      </section>
+
+      <!-- Safe Rendered Preview Pane -->
+      <section id="viewer-preview-pane" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-9">
+        <div id="viewer-empty-state" class="hidden py-12 text-center text-sm text-slate-500">
+          Chưa có tài liệu Markdown nào. Hãy quay lại Bảng điều khiển để quét một khóa học trước.
+        </div>
+        <article id="markdown-preview" class="vle-prose"></article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Resummarize without re-crawling VLE (Day 39) -->
+  <div id="resummarize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Tái tóm tắt (Không cần quét lại VLE)</h3>
+          <p class="mt-0.5 text-xs text-slate-500">
+            Tái sử dụng 100% văn bản sạch &amp; ảnh Infographic gốc đã lưu trong CSDL để tạo phiên bản Markdown mới.
+          </p>
+        </div>
+        <button id="btn-close-resum-modal" type="button" class="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">&times;</button>
+      </div>
+
+      <div id="resum-modal-error" class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"></div>
+
+      <form id="form-resummarize" class="mt-4 space-y-3">
+        <div>
+          <label for="resum-profile-select" class="block text-xs font-semibold text-slate-700">Hồ sơ phong cách mới</label>
+          <select id="resum-profile-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="">Giữ nguyên hồ sơ hiện tại</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="resum-mode-select" class="block text-xs font-semibold text-slate-700">Chế độ tóm tắt</label>
+          <select id="resum-mode-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="TEXTRANK_OFFLINE">TextRank Ngoại tuyến</option>
+            <option value="HYBRID">Hybrid (TextRank + AI)</option>
+            <option value="LLM_MAP_REDUCE">LLM Map–Reduce 3 tầng</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="resum-provider-select" class="block text-xs font-semibold text-slate-700">Nhà cung cấp AI</label>
+            <select id="resum-provider-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm">
+              <option value="none">Không dùng AI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI / Tương thích</option>
+              <option value="ollama">Ollama cục bộ</option>
+            </select>
+          </div>
+          <div>
+            <label for="resum-embed-select" class="block text-xs font-semibold text-slate-700">Kiểu nhúng Infographic</label>
+            <select id="resum-embed-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm">
+              <option value="relative_zip">Đường dẫn gọn (.zip)</option>
+              <option value="base64_inline">Base64 độc lập (.md)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3">
+          <button id="btn-cancel-resum-modal" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            Hủy
+          </button>
+          <button id="btn-submit-resummarize" type="submit" class="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800 disabled:opacity-50">
+            Chạy tái tóm tắt
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/viewer.js"></script>
+</body>
+</html>
