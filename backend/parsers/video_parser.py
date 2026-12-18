@@ -1,8 +1,10 @@
-"""Video & Voice parser (Part 1: Subtitle .vtt/.srt, safe FFmpeg WAV 16kHz, VAD & Whisper ASR)."""
+"""Video & Voice parser: Subtitle .vtt/.srt, FFmpeg WAV 16kHz, VAD, Whisper ASR, Keyframe SSIM/pHash & Timestamp Alignment."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import io
+import mimetypes
 from pathlib import Path
 import re
 import subprocess
@@ -10,9 +12,12 @@ from typing import Callable
 import unicodedata
 import wave
 
+import cv2
 import numpy as np
+from PIL import Image
 
 from backend.core.config import get_settings
+from backend.parsers.pdf_parser import ocr_image_vietnamese
 
 
 class MediaLimitError(ValueError):
@@ -311,4 +316,342 @@ def parse_audio_or_voice(
         speech_windows=speech_windows,
         duration_sec=duration,
         markdown=format_segments_markdown(segments),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Keyframe extraction (SSIM + pHash + Laplacian) & Timestamp Alignment
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class KeyframeSlide:
+    index: int
+    timestamp_sec: float
+    sharpness: float
+    ssim_prev: float | None
+    phash_distance_prev: int | None
+    visual_text: str
+    image_bytes: bytes = b""
+
+
+@dataclass(frozen=True)
+class AlignedVideoSection:
+    index: int
+    start_sec: float
+    end_sec: float | None
+    visual_text: str
+    speech_segments: list[TranscriptSegment] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class VideoMultimodalResult:
+    source: str  # "multimodal" | "gemini_native" | "audio_only"
+    duration_sec: float
+    audio: AudioTranscriptResult
+    keyframes: list[KeyframeSlide] = field(default_factory=list)
+    aligned_sections: list[AlignedVideoSection] = field(default_factory=list)
+    markdown: str = ""
+
+
+def compute_laplacian_sharpness(gray_frame: np.ndarray) -> float:
+    """Do do net khung hinh qua phuong sai toan tu Laplacian (loai khung mo motion blur)."""
+    if gray_frame.size == 0:
+        return 0.0
+    return float(cv2.Laplacian(gray_frame, cv2.CV_64F).var())
+
+
+def compute_ssim_gray(gray_a: np.ndarray, gray_b: np.ndarray) -> float:
+    """Tinh SSIM (Structural Similarity Index) giua hai khung hinh xam bang OpenCV/NumPy."""
+    target_size = (256, 144)
+    img1 = cv2.resize(gray_a, target_size, interpolation=cv2.INTER_AREA).astype(np.float64)
+    img2 = cv2.resize(gray_b, target_size, interpolation=cv2.INTER_AREA).astype(np.float64)
+
+    c1 = (0.01 * 255.0) ** 2
+    c2 = (0.03 * 255.0) ** 2
+
+    mu1 = cv2.GaussianBlur(img1, (11, 11), 1.5)
+    mu2 = cv2.GaussianBlur(img2, (11, 11), 1.5)
+    mu1_sq = mu1 * mu1
+    mu2_sq = mu2 * mu2
+    mu1_mu2 = mu1 * mu2
+
+    sigma1_sq = cv2.GaussianBlur(img1 * img1, (11, 11), 1.5) - mu1_sq
+    sigma2_sq = cv2.GaussianBlur(img2 * img2, (11, 11), 1.5) - mu2_sq
+    sigma12 = cv2.GaussianBlur(img1 * img2, (11, 11), 1.5) - mu1_mu2
+
+    numerator = (2.0 * mu1_mu2 + c1) * (2.0 * sigma12 + c2)
+    denominator = (mu1_sq + mu2_sq + c1) * (sigma1_sq + sigma2_sq + c2)
+    ssim_map = numerator / np.where(denominator == 0.0, 1e-12, denominator)
+    return float(np.clip(np.mean(ssim_map), -1.0, 1.0))
+
+
+def compute_phash(gray_frame: np.ndarray) -> int:
+    """Tinh Perceptual Hash 64-bit (DCT 32x32 -> khoi tan so thap 8x8)."""
+    resized = cv2.resize(gray_frame, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
+    dct = cv2.dct(resized)
+    low_freq = dct[:8, :8]
+    # Dung trung vi bo he so DC (0,0) de on dinh voi thay doi do sang nhe
+    ac_values = low_freq.flatten()[1:]
+    median_val = float(np.median(ac_values)) if ac_values.size > 0 else 0.0
+    bits = (low_freq > median_val).flatten()
+    value = 0
+    for bit in bits:
+        value = (value << 1) | int(bool(bit))
+    return value
+
+
+def hamming_distance_64(hash_a: int, hash_b: int) -> int:
+    """Khoang cach Hamming giua hai gia tri pHash 64-bit."""
+    return (hash_a ^ hash_b).bit_count()
+
+
+def extract_keyframes_from_video(
+    video_path: Path,
+    *,
+    sample_interval_sec: float = 1.0,
+    ssim_threshold: float = 0.85,
+    phash_threshold: int = 10,
+    sharpness_threshold: float = 15.0,
+    max_keyframes: int = 60,
+    vision_fn: Callable[[bytes, float], str] | None = None,
+    ocr_engine: str = "tesseract",
+) -> list[KeyframeSlide]:
+    """Trich loc Keyframe moi khi chuyen slide (SSIM < 0.85 hoac pHash Hamming > 10 + loc do net Laplacian)."""
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise ValueError(f"Khong the mo tep video: {video_path}")
+
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+        if fps <= 0.0:
+            fps = 1.0
+        frame_step = max(1, int(round(fps * max(sample_interval_sec, 0.1))))
+
+        keyframes: list[KeyframeSlide] = []
+        last_kept_gray: np.ndarray | None = None
+        last_kept_phash: int | None = None
+
+        frame_idx = 0
+        while len(keyframes) < max_keyframes:
+            ok, frame = cap.read()
+            if not ok:
+                break
+
+            if frame_idx % frame_step == 0:
+                timestamp_sec = round(frame_idx / fps, 2)
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                sharpness = compute_laplacian_sharpness(gray)
+
+                if sharpness >= sharpness_threshold:
+                    cur_phash = compute_phash(gray)
+                    if last_kept_gray is None:
+                        keep = True
+                        ssim_val: float | None = None
+                        phash_dist: int | None = None
+                    else:
+                        ssim_val = compute_ssim_gray(last_kept_gray, gray)
+                        phash_dist = hamming_distance_64(last_kept_phash or 0, cur_phash)
+                        keep = (ssim_val < ssim_threshold) or (phash_dist > phash_threshold)
+
+                    if keep:
+                        enc_ok, buf = cv2.imencode(".png", frame)
+                        png_bytes = buf.tobytes() if enc_ok else b""
+
+                        if vision_fn is not None:
+                            visual_text = unicodedata.normalize("NFC", vision_fn(png_bytes, timestamp_sec) or "").strip()
+                        else:
+                            rgb_img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                            visual_text = ocr_image_vietnamese(rgb_img, ocr_engine=ocr_engine)
+
+                        keyframes.append(
+                            KeyframeSlide(
+                                index=len(keyframes) + 1,
+                                timestamp_sec=timestamp_sec,
+                                sharpness=round(sharpness, 2),
+                                ssim_prev=round(ssim_val, 4) if ssim_val is not None else None,
+                                phash_distance_prev=phash_dist,
+                                visual_text=visual_text,
+                                image_bytes=png_bytes,
+                            )
+                        )
+                        last_kept_gray = gray
+                        last_kept_phash = cur_phash
+
+            frame_idx += 1
+
+        return keyframes
+    finally:
+        cap.release()
+
+
+def align_keyframes_and_transcript(
+    keyframes: list[KeyframeSlide],
+    segments: list[TranscriptSegment],
+    *,
+    duration_sec: float | None = None,
+) -> list[AlignedVideoSection]:
+    """Hop nhat loi giang voi Keyframe theo khoang thoi gian [t_k, t_{k+1})."""
+    sorted_kfs = sorted(keyframes, key=lambda k: k.timestamp_sec)
+    sorted_segs = sorted(segments, key=lambda s: s.start_sec)
+
+    if not sorted_kfs:
+        if not sorted_segs:
+            return []
+        return [
+            AlignedVideoSection(
+                index=1,
+                start_sec=0.0,
+                end_sec=duration_sec,
+                visual_text="",
+                speech_segments=sorted_segs,
+            )
+        ]
+
+    sections: list[AlignedVideoSection] = []
+    first_t = sorted_kfs[0].timestamp_sec
+    intro_segs = [s for s in sorted_segs if s.start_sec < first_t]
+    if intro_segs:
+        sections.append(
+            AlignedVideoSection(
+                index=0,
+                start_sec=0.0,
+                end_sec=first_t,
+                visual_text="",
+                speech_segments=intro_segs,
+            )
+        )
+
+    for idx, kf in enumerate(sorted_kfs):
+        start_t = kf.timestamp_sec
+        end_t = sorted_kfs[idx + 1].timestamp_sec if idx + 1 < len(sorted_kfs) else duration_sec
+        matched = [
+            seg
+            for seg in sorted_segs
+            if seg.start_sec >= start_t and (idx + 1 == len(sorted_kfs) or seg.start_sec < sorted_kfs[idx + 1].timestamp_sec)
+        ]
+        sections.append(
+            AlignedVideoSection(
+                index=kf.index,
+                start_sec=start_t,
+                end_sec=end_t,
+                visual_text=kf.visual_text,
+                speech_segments=matched,
+            )
+        )
+
+    return sections
+
+
+def render_aligned_video_markdown(
+    sections: list[AlignedVideoSection],
+    *,
+    title: str | None = None,
+) -> str:
+    """Ket xuat noi dung Video da hop nhat Hinh anh (Slide/Bang) + Loi giang (Audio) thanh Markdown."""
+    blocks: list[str] = []
+    if title:
+        blocks.append(f"## {unicodedata.normalize('NFC', title).strip()}")
+
+    for sec in sections:
+        start_lbl = format_timestamp_mmss(sec.start_sec)
+        end_lbl = f" – {format_timestamp_mmss(sec.end_sec)}" if sec.end_sec is not None else ""
+        if sec.index == 0:
+            header = f"### {start_lbl}{end_lbl} Mở đầu (Lời giảng)"
+        else:
+            header = f"### {start_lbl}{end_lbl} Khung hình #{sec.index}"
+        lines = [header]
+
+        if sec.visual_text.strip():
+            lines.append("**Nội dung trên Slide / Bảng:**")
+            lines.append(sec.visual_text.strip())
+
+        if sec.speech_segments:
+            lines.append("**Lời giảng đồng bộ:**")
+            lines.append(format_segments_markdown(sec.speech_segments))
+
+        blocks.append("\n\n".join(lines))
+
+    return "\n\n".join(blocks).strip()
+
+
+def parse_video_multimodal(
+    video_path: Path,
+    *,
+    title: str | None = None,
+    subtitle_text: str | None = None,
+    work_dir: Path | None = None,
+    max_duration_min: int | None = None,
+    max_file_size_mb: float | None = None,
+    sample_interval_sec: float = 1.0,
+    ssim_threshold: float = 0.85,
+    phash_threshold: int = 10,
+    sharpness_threshold: float = 15.0,
+    max_keyframes: int = 60,
+    asr_fn: Callable[[Path, list[tuple[float, float]]], list[TranscriptSegment]] | None = None,
+    vision_fn: Callable[[bytes, float], str] | None = None,
+    ocr_engine: str = "tesseract",
+    prefer_gemini_native: bool = False,
+    gemini_native_fn: Callable[[Path, str], str] | None = None,
+) -> VideoMultimodalResult:
+    """Pipeline day du cho Video bai giang: kiem soat DoS -> fast-path Gemini Native hoac 2 nhanh Audio + Visual Keyframes."""
+    settings = get_settings()
+    limit_mb = max_file_size_mb if max_file_size_mb is not None else float(settings.max_file_size_mb)
+    file_size_mb = video_path.stat().st_size / (1024 * 1024)
+    if file_size_mb > limit_mb:
+        raise MediaLimitError(
+            f"Dung luong video ({file_size_mb:.2f} MB) vuot gioi han ({limit_mb:.2f} MB)."
+        )
+
+    limit_min = max_duration_min if max_duration_min is not None else settings.max_video_duration_min
+    duration = probe_media_duration_seconds(video_path)
+    if duration > limit_min * 60:
+        raise MediaLimitError(
+            f"Thoi luong video ({duration / 60:.1f} phut) vuot gioi han ({limit_min} phut)."
+        )
+
+    # Fast-path Gemini Native Multimodal (khi bat co va co adapter Gemini)
+    if prefer_gemini_native and gemini_native_fn is not None:
+        mime_type = mimetypes.guess_type(str(video_path))[0] or "video/mp4"
+        native_md = unicodedata.normalize("NFC", gemini_native_fn(video_path, mime_type) or "").strip()
+        audio_stub = AudioTranscriptResult(source="gemini_native", duration_sec=duration, markdown=native_md)
+        return VideoMultimodalResult(
+            source="gemini_native",
+            duration_sec=duration,
+            audio=audio_stub,
+            keyframes=[],
+            aligned_sections=[],
+            markdown=native_md,
+        )
+
+    audio_res = parse_audio_or_voice(
+        media_path=video_path if not subtitle_text else None,
+        subtitle_text=subtitle_text,
+        work_dir=work_dir,
+        max_duration_min=limit_min,
+        asr_fn=asr_fn,
+    )
+    keyframes = extract_keyframes_from_video(
+        video_path,
+        sample_interval_sec=sample_interval_sec,
+        ssim_threshold=ssim_threshold,
+        phash_threshold=phash_threshold,
+        sharpness_threshold=sharpness_threshold,
+        max_keyframes=max_keyframes,
+        vision_fn=vision_fn,
+        ocr_engine=ocr_engine,
+    )
+    aligned = align_keyframes_and_transcript(
+        keyframes,
+        audio_res.segments,
+        duration_sec=duration or audio_res.duration_sec or None,
+    )
+    markdown = render_aligned_video_markdown(aligned, title=title)
+    return VideoMultimodalResult(
+        source="multimodal" if keyframes else "audio_only",
+        duration_sec=duration or audio_res.duration_sec,
+        audio=audio_res,
+        keyframes=keyframes,
+        aligned_sections=aligned,
+        markdown=markdown,
     )
