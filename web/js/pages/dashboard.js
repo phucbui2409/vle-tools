@@ -12,8 +12,31 @@ const state = {
   ttlIntervalId: null,
   courses: [],
   scans: [],
+  profiles: [],
   searchQuery: "",
+  tocModal: {
+    course: null,
+    sections: [],
+    selectedOrders: new Set(),
+    actionOverrides: {},
+  },
 };
+
+const ACTION_BADGES = {
+  tom_tat: { label: "Tóm tắt", cls: "bg-emerald-100 text-emerald-800 border-emerald-200", group: "EXTRACT_AND_SUMMARIZE" },
+  danh_dau_bai_thi: { label: "📝 Bài thi", cls: "bg-amber-100 text-amber-900 border-amber-200", group: "ACTION_ONLY" },
+  danh_dau_nop_bai: { label: "📤 Nộp bài", cls: "bg-orange-100 text-orange-900 border-orange-200", group: "ACTION_ONLY" },
+  danh_dau_thao_luan: { label: "💬 Thảo luận", cls: "bg-sky-100 text-sky-900 border-sky-200", group: "ACTION_ONLY" },
+  bo_qua: { label: "Bỏ qua", cls: "bg-slate-100 text-slate-600 border-slate-200", group: "SKIP" },
+};
+
+const ACTION_OVERRIDE_OPTIONS = [
+  { value: "tom_tat", label: "Tóm tắt nội dung" },
+  { value: "danh_dau_bai_thi", label: "Đánh dấu: Bài thi" },
+  { value: "danh_dau_nop_bai", label: "Đánh dấu: Nộp bài" },
+  { value: "danh_dau_thao_luan", label: "Đánh dấu: Thảo luận" },
+  { value: "bo_qua", label: "Bỏ qua (SKIP)" },
+];
 
 const SCAN_STATUS_LABELS = {
   cho_xu_ly: { text: "Đang chờ", cls: "bg-slate-100 text-slate-700" },
@@ -489,12 +512,300 @@ function wireToolbar() {
   });
 }
 
+function getEffectiveAction(res) {
+  const key = res.nguon_url || res.vle_resource_id;
+  return state.tocModal.actionOverrides[key] || res.hanh_dong_xu_ly;
+}
+
+function renderTocGroupCounts() {
+  const host = document.getElementById("toc-group-summary");
+  if (!host) return;
+  host.textContent = "";
+
+  const counts = { EXTRACT_AND_SUMMARIZE: 0, ACTION_ONLY: 0, SKIP: 0 };
+  for (const sec of state.tocModal.sections) {
+    if (!state.tocModal.selectedOrders.has(sec.thu_tu)) continue;
+    for (const r of sec.tai_nguyens || []) {
+      const act = getEffectiveAction(r);
+      const grp = (ACTION_BADGES[act] && ACTION_BADGES[act].group) || "EXTRACT_AND_SUMMARIZE";
+      counts[grp] = (counts[grp] || 0) + 1;
+    }
+  }
+
+  host.append(
+    el("span", "rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-800", `Tóm tắt: ${counts.EXTRACT_AND_SUMMARIZE}`),
+    el("span", "rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-900", `Hành động: ${counts.ACTION_ONLY}`),
+    el("span", "rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-slate-600", `Bỏ qua: ${counts.SKIP}`)
+  );
+}
+
+function renderTocSections() {
+  const host = document.getElementById("toc-sections-list");
+  if (!host) return;
+  host.textContent = "";
+  renderTocGroupCounts();
+
+  if (state.tocModal.sections.length === 0) {
+    host.appendChild(
+      el(
+        "p",
+        "rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500",
+        "Chưa có mục lục xem trước. Bạn vẫn có thể bấm Bắt đầu quét & Tóm tắt để Worker tự quét toàn khóa học."
+      )
+    );
+    return;
+  }
+
+  for (const sec of state.tocModal.sections) {
+    const secCard = el("div", "rounded-xl border border-slate-200 bg-white");
+    const secHeader = el("div", "flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-3.5 py-2.5");
+
+    const checkLabel = el("label", "flex cursor-pointer items-center gap-2 text-sm font-bold text-slate-800");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "rounded border-slate-300 text-blue-700";
+    cb.checked = state.tocModal.selectedOrders.has(sec.thu_tu);
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.tocModal.selectedOrders.add(sec.thu_tu);
+      else state.tocModal.selectedOrders.delete(sec.thu_tu);
+      renderTocGroupCounts();
+    });
+    checkLabel.append(cb, el("span", "", sec.tieu_de));
+
+    secHeader.append(
+      checkLabel,
+      el("span", "text-[11px] font-medium text-slate-500", `${(sec.tai_nguyens || []).length} mục`)
+    );
+    secCard.appendChild(secHeader);
+
+    const list = el("div", "divide-y divide-slate-100");
+    for (const res of sec.tai_nguyens || []) {
+      const effectiveAct = getEffectiveAction(res);
+      const badge = ACTION_BADGES[effectiveAct] || ACTION_BADGES.tom_tat;
+      const overrideKey = res.nguon_url || res.vle_resource_id;
+
+      const row = el("div", "flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between");
+      const info = el("div", "min-w-0 flex-1 space-y-0.5");
+
+      const topLine = el("div", "flex flex-wrap items-center gap-1.5");
+      topLine.appendChild(
+        el("span", `rounded-md border px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`, badge.label)
+      );
+      topLine.appendChild(
+        el("span", "rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600", res.loai_tai_nguyen)
+      );
+      topLine.appendChild(el("span", "truncate text-xs font-semibold text-slate-800", res.tieu_de));
+      info.appendChild(topLine);
+
+      const subParts = [];
+      if (res.ly_do) subParts.push(res.ly_do);
+      if (res.deadline_luc) subParts.push(`Hạn: ${formatDateTimeVN(res.deadline_luc)}`);
+      if (subParts.length > 0) {
+        info.appendChild(el("p", "text-[11px] text-slate-500", subParts.join(" · ")));
+      }
+
+      const selectWrap = el("div", "shrink-0");
+      const sel = el(
+        "select",
+        "rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
+      );
+      sel.ariaLabel = `Ghi đè nhãn cho ${res.tieu_de}`;
+      for (const opt of ACTION_OVERRIDE_OPTIONS) {
+        // Bat bien an toan: khong cho ghi de ky thi thanh tom_tat sau
+        if (res.loai_tai_nguyen === "exam" && opt.value === "tom_tat") continue;
+        const o = document.createElement("option");
+        o.value = opt.value;
+        o.textContent = opt.label;
+        if (opt.value === effectiveAct) o.selected = true;
+        sel.appendChild(o);
+      }
+      sel.addEventListener("change", () => {
+        if (sel.value === res.hanh_dong_xu_ly) {
+          delete state.tocModal.actionOverrides[overrideKey];
+        } else {
+          state.tocModal.actionOverrides[overrideKey] = sel.value;
+        }
+        renderTocSections();
+      });
+      selectWrap.appendChild(sel);
+
+      row.append(info, selectWrap);
+      list.appendChild(row);
+    }
+
+    secCard.appendChild(list);
+    host.appendChild(secCard);
+  }
+}
+
+async function populateProfilesDropdown() {
+  const select = document.getElementById("scan-profile-select");
+  if (!select) return;
+  try {
+    const profiles = await apiGet("/api/v1/profiles");
+    state.profiles = Array.isArray(profiles) ? profiles : [];
+    select.textContent = "";
+    const defOpt = document.createElement("option");
+    defOpt.value = "";
+    defOpt.textContent = "Mặc định hệ thống (Ôn thi chi tiết)";
+    select.appendChild(defOpt);
+    for (const p of state.profiles) {
+      const o = document.createElement("option");
+      o.value = String(p.id);
+      o.textContent = `${p.ten_cau_hinh}${p.is_system ? " [Mẫu]" : ""}${p.mac_dinh ? " ★" : ""}`;
+      if (p.mac_dinh && !p.is_system) o.selected = true;
+      select.appendChild(o);
+    }
+  } catch {
+    // Khong chan luong neu loi nhe khi tai profiles
+  }
+}
+
+async function loadCourseTocIntoModal(course) {
+  const loading = document.getElementById("toc-loading");
+  const alertBox = document.getElementById("toc-alert");
+  const skipCheckbox = document.getElementById("scan-skip-default");
+  const boQua = skipCheckbox ? Boolean(skipCheckbox.checked) : true;
+
+  alertBox.classList.add("hidden");
+  loading.classList.remove("hidden");
+  state.tocModal.sections = [];
+  state.tocModal.selectedOrders = new Set();
+  state.tocModal.actionOverrides = {};
+  renderTocSections();
+
+  try {
+    const res = await apiGet(
+      `/api/v1/courses/${course.id}/toc?bo_qua_mac_dinh=${boQua ? "true" : "false"}`,
+      { timeoutMs: 25000 }
+    );
+    state.tocModal.sections = Array.isArray(res.sections) ? res.sections : [];
+    state.tocModal.selectedOrders = new Set(state.tocModal.sections.map((s) => s.thu_tu));
+    renderTocSections();
+  } catch (err) {
+    alertBox.textContent = `Không tải được cây mục lục trực tiếp từ VLE (${err.message}). Nếu đã kết nối phiên VLE mới, hãy thử lại.`;
+    alertBox.className = "rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800";
+    alertBox.classList.remove("hidden");
+  } finally {
+    loading.classList.add("hidden");
+  }
+}
+
+function wireTocScanModal() {
+  const modal = document.getElementById("toc-scan-modal");
+  const closeBtn = document.getElementById("btn-close-toc-modal");
+  const cancelBtn = document.getElementById("btn-cancel-toc-modal");
+  const selectAllBtn = document.getElementById("btn-toc-select-all");
+  const deselectAllBtn = document.getElementById("btn-toc-deselect-all");
+  const form = document.getElementById("form-start-scan");
+  const modeSel = document.getElementById("scan-mode-select");
+  const provSel = document.getElementById("scan-provider-select");
+  const skipCb = document.getElementById("scan-skip-default");
+
+  if (!modal || !form) return;
+  window.__vleTocModalReady = true;
+
+  const syncProviderState = () => {
+    const isOffline = modeSel.value === "TEXTRANK_OFFLINE";
+    provSel.disabled = isOffline;
+    if (isOffline) provSel.value = "none";
+    else if (provSel.value === "none") provSel.value = "gemini";
+  };
+  modeSel?.addEventListener("change", syncProviderState);
+  syncProviderState();
+
+  const closeModal = () => {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  };
+  closeBtn?.addEventListener("click", closeModal);
+  cancelBtn?.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  selectAllBtn?.addEventListener("click", () => {
+    state.tocModal.selectedOrders = new Set(state.tocModal.sections.map((s) => s.thu_tu));
+    renderTocSections();
+  });
+  deselectAllBtn?.addEventListener("click", () => {
+    state.tocModal.selectedOrders = new Set();
+    renderTocSections();
+  });
+  skipCb?.addEventListener("change", () => {
+    if (state.tocModal.course) loadCourseTocIntoModal(state.tocModal.course);
+  });
+
+  window.addEventListener("vle:open-toc-modal", async (ev) => {
+    const course = ev.detail && ev.detail.course;
+    if (!course) return;
+    state.tocModal.course = course;
+    const titleEl = document.getElementById("toc-modal-title");
+    const subEl = document.getElementById("toc-modal-subtitle");
+    if (titleEl) titleEl.textContent = `Cây chương mục — ${course.ten_khoa_hoc}`;
+    if (subEl) subEl.textContent = `${course.ma_khoa_hoc || ""} · Kiểm tra nhãn 3 nhóm & cấu hình tóm tắt trước khi chạy.`;
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    await Promise.all([populateProfilesDropdown(), loadCourseTocIntoModal(course)]);
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const course = state.tocModal.course;
+    if (!course) return;
+    const submitBtn = document.getElementById("btn-start-scan-submit");
+    submitBtn.disabled = true;
+
+    const selectedOrders =
+      state.tocModal.sections.length > 0 ? Array.from(state.tocModal.selectedOrders) : null;
+    const profileVal = document.getElementById("scan-profile-select")?.value;
+    const modelVal = document.getElementById("scan-model-input")?.value.trim();
+
+    const payload = {
+      khoa_hoc_id: course.id,
+      cau_hinh_id: profileVal ? Number(profileVal) : null,
+      che_do_tom_tat: modeSel.value,
+      nha_cung_cap_llm: modeSel.value === "TEXTRANK_OFFLINE" ? "none" : provSel.value,
+      ten_model_llm: modelVal || null,
+      pdf_engine: document.getElementById("scan-pdf-engine").value,
+      che_do_nhung_anh: document.getElementById("scan-embed-mode").value,
+      bo_qua_mac_dinh: Boolean(document.getElementById("scan-skip-default").checked),
+      bao_gom_ocr: Boolean(document.getElementById("scan-enable-ocr").checked),
+      phan_tich_video_voice: Boolean(document.getElementById("scan-enable-media").checked),
+      selected_chapter_orders: selectedOrders,
+      action_overrides:
+        Object.keys(state.tocModal.actionOverrides).length > 0
+          ? { ...state.tocModal.actionOverrides }
+          : null,
+    };
+
+    try {
+      const createdScan = await apiPost("/api/v1/scans", payload);
+      closeModal();
+      showBanner(`Đã khởi tạo phiên quét #${createdScan.id} cho "${course.ten_khoa_hoc}".`, "success");
+      window.dispatchEvent(new CustomEvent("vle:scan-started", { detail: { scan: createdScan } }));
+      await refreshDashboardData();
+    } catch (err) {
+      const alertBox = document.getElementById("toc-alert");
+      if (alertBox) {
+        alertBox.textContent = `Không thể tạo phiên quét: ${err.message}`;
+        alertBox.className = "rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700";
+        alertBox.classList.remove("hidden");
+      }
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+}
+
 async function bootDashboard() {
   const user = await initAppShell("dashboard");
   if (!user) return;
 
   wireVleModal();
   wireToolbar();
+  wireTocScanModal();
   await Promise.all([refreshVleStatus(), refreshDashboardData()]);
 }
 
