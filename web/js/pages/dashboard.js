@@ -381,16 +381,12 @@ function wireVleModal() {
   const modal = document.getElementById("vle-connect-modal");
   const openBtn = document.getElementById("btn-open-vle-modal");
   const closeBtn = document.getElementById("btn-close-vle-modal");
-  const cancelCookie = document.getElementById("btn-cancel-cookie");
   const cancelEphemeral = document.getElementById("btn-cancel-ephemeral");
-  const tabCookie = document.getElementById("tab-vle-cookie");
-  const tabEphemeral = document.getElementById("tab-vle-ephemeral");
-  const formCookie = document.getElementById("form-vle-cookie");
   const formEphemeral = document.getElementById("form-vle-ephemeral");
   const errBox = document.getElementById("vle-modal-error");
   const disconnectBtn = document.getElementById("btn-disconnect-vle");
 
-  if (!modal || !openBtn || !formCookie || !formEphemeral) return;
+  if (!modal || !openBtn || !formEphemeral) return;
 
   const setModalError = (msg) => {
     if (!msg) {
@@ -415,56 +411,11 @@ function wireVleModal() {
     formEphemeral.reset();
   };
 
-  const switchTab = (mode) => {
-    setModalError("");
-    if (mode === "cookie") {
-      tabCookie.className = "rounded-lg bg-white px-3 py-2 text-blue-700 shadow-sm";
-      tabEphemeral.className = "rounded-lg px-3 py-2 text-slate-600 hover:text-slate-900";
-      formCookie.classList.remove("hidden");
-      formEphemeral.classList.add("hidden");
-    } else {
-      tabEphemeral.className = "rounded-lg bg-white px-3 py-2 text-blue-700 shadow-sm";
-      tabCookie.className = "rounded-lg px-3 py-2 text-slate-600 hover:text-slate-900";
-      formEphemeral.classList.remove("hidden");
-      formCookie.classList.add("hidden");
-    }
-  };
-
   openBtn.addEventListener("click", openModal);
   closeBtn?.addEventListener("click", closeModal);
-  cancelCookie?.addEventListener("click", closeModal);
   cancelEphemeral?.addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
     if (e.target === modal) closeModal();
-  });
-
-  tabCookie?.addEventListener("click", () => switchTab("cookie"));
-  tabEphemeral?.addEventListener("click", () => switchTab("ephemeral"));
-
-  formCookie.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const submitBtn = document.getElementById("btn-submit-cookie");
-    const cookieInput = document.getElementById("vle-cookie-input");
-    const verifyLive = document.getElementById("vle-verify-live");
-    setModalError("");
-    submitBtn.disabled = true;
-    try {
-      const res = await apiPost("/api/v1/vle/connect", {
-        mode: "cookie",
-        cookie_input: cookieInput.value.trim(),
-        verify_live: Boolean(verifyLive.checked),
-      });
-      state.vleConnected = Boolean(res.connected);
-      state.vleExpiresIn = Number(res.expires_in_seconds || 1800);
-      startTtlCountdown();
-      cookieInput.value = "";
-      closeModal();
-      showBanner(res.message || "Đã kết nối phiên VLE thành công!", "success");
-    } catch (err) {
-      setModalError(err.message || "Không thể kết nối phiên VLE bằng Cookie.");
-    } finally {
-      submitBtn.disabled = false;
-    }
   });
 
   formEphemeral.addEventListener("submit", async (e) => {

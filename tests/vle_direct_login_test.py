@@ -225,9 +225,15 @@ def test_local_admin_can_still_sign_in_via_vle_login_endpoint() -> None:
                     db.delete(u)
 
 
-def test_login_html_removes_registration_tab() -> None:
-    html = Path("/app/web/login.html").read_text(encoding="utf-8")
-    assert 'id="register-form"' not in html
-    assert 'id="tab-register"' not in html
-    assert 'id="tab-vle-account"' in html
-    assert 'id="tab-vle-cookie"' in html
+def test_login_and_dashboard_html_remove_registration_and_cookie_ui() -> None:
+    login_html = Path("/app/web/login.html").read_text(encoding="utf-8")
+    assert 'id="register-form"' not in login_html
+    assert 'id="tab-register"' not in login_html
+    assert 'id="cookie-login-form"' not in login_html
+    assert 'id="tab-vle-cookie"' not in login_html
+    assert 'id="login-form"' in login_html
+
+    index_html = Path("/app/web/index.html").read_text(encoding="utf-8")
+    assert 'id="form-vle-cookie"' not in index_html
+    assert 'id="tab-vle-cookie"' not in index_html
+    assert 'id="form-vle-ephemeral"' in index_html
