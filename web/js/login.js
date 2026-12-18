@@ -1,16 +1,13 @@
 /**
  * Single-step VLE Direct Login controller for web/login.html.
- * Khong can dang ky: dang nhap truc tiep bang tai khoan VLE HCMUE (hoac Cookie VLE)
+ * Khong can dang ky, khong can nap cookie: dang nhap truc tiep bang tai khoan VLE HCMUE
  * va tu dong lien ket phien VLE + dong bo My Courses ngay sau khi dang nhap.
  */
 
 import { apiPost, setAccessToken } from "./core/api.js";
 import { enforceRouteGuard } from "./core/auth.js";
 
-const tabAccount = document.getElementById("tab-vle-account");
-const tabCookie = document.getElementById("tab-vle-cookie");
 const loginForm = document.getElementById("login-form");
-const cookieForm = document.getElementById("cookie-login-form");
 const alertBox = document.getElementById("auth-alert");
 const capsHint = document.getElementById("caps-warning");
 
@@ -42,28 +39,6 @@ function hideAlert() {
   if (alertBox) alertBox.classList.add("hidden");
 }
 
-function switchTab(mode) {
-  hideAlert();
-  const isAccount = mode === "account";
-  loginForm?.classList.toggle("hidden", !isAccount);
-  cookieForm?.classList.toggle("hidden", isAccount);
-
-  tabAccount?.setAttribute("aria-selected", String(isAccount));
-  tabCookie?.setAttribute("aria-selected", String(!isAccount));
-
-  if (isAccount) {
-    tabAccount?.classList.add("bg-white", "text-blue-700", "shadow-sm");
-    tabAccount?.classList.remove("text-slate-600");
-    tabCookie?.classList.remove("bg-white", "text-blue-700", "shadow-sm");
-    tabCookie?.classList.add("text-slate-600");
-  } else {
-    tabCookie?.classList.add("bg-white", "text-blue-700", "shadow-sm");
-    tabCookie?.classList.remove("text-slate-600");
-    tabAccount?.classList.remove("bg-white", "text-blue-700", "shadow-sm");
-    tabAccount?.classList.add("text-slate-600");
-  }
-}
-
 function bindPasswordToggles() {
   document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -91,8 +66,6 @@ async function init() {
     return;
   }
 
-  tabAccount?.addEventListener("click", () => switchTab("account"));
-  tabCookie?.addEventListener("click", () => switchTab("cookie"));
   bindPasswordToggles();
 
   loginForm?.addEventListener("submit", async (e) => {
@@ -130,45 +103,6 @@ async function init() {
     } catch (err) {
       passwordInput.value = "";
       showAlert(err.message || "Đăng nhập VLE thất bại.");
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = origText;
-    }
-  });
-
-  cookieForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    hideAlert();
-    const submitBtn = document.getElementById("btn-cookie-login-submit");
-    const cookieIn = document.getElementById("cookie-login-input");
-    const identIn = document.getElementById("cookie-login-username");
-    const verifyLive = Boolean(document.getElementById("cookie-verify-live")?.checked);
-
-    if (!cookieIn.value.trim()) {
-      showAlert("Vui lòng dán chuỗi Cookie VLE.");
-      return;
-    }
-
-    submitBtn.disabled = true;
-    const origText = submitBtn.textContent;
-    submitBtn.textContent = "Đang xác thực Cookie VLE...";
-
-    try {
-      const res = await apiPost(
-        "/api/v1/auth/vle-cookie-login",
-        {
-          cookie_input: cookieIn.value.trim(),
-          ten_tai_khoan: identIn.value.trim() || null,
-          verify_live: verifyLive,
-          auto_sync_courses: true,
-        },
-        { skipAuthRedirect: true, timeoutMs: 30000 }
-      );
-      cookieIn.value = "";
-      setAccessToken(res.access_token);
-      window.location.replace("/index.html");
-    } catch (err) {
-      showAlert(err.message || "Đăng nhập bằng Cookie VLE thất bại.");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = origText;

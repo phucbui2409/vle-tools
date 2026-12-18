@@ -20,6 +20,7 @@ from backend.core.database import transactional_scope
 from backend.core.redis_client import get_sync_redis, key_job_cancel, key_job_progress
 from backend.core.security import create_access_token, get_password_hash
 from backend.models.models import KhoaHoc, NguoiDung, PhienQuet, TaiLieuMarkdown
+from backend.services.vle_session_service import revoke_vle_session, save_vle_session
 
 
 def _seed_dashboard_fixture() -> tuple[int, int, int, int, str]:
@@ -139,31 +140,47 @@ def test_dashboard_vle_modal_courses_and_realtime_sse_playwright() -> None:
             assert href == f"/viewer.html?id={md_id}"
             assert "100%" in (page.locator("#active-scan-logs").inner_text() or "")
 
-            # 3) Mo Modal ket noi VLE -> nap cookie offline (tat verify_live) -> hien Da ket noi VLE + TTL
-            page.locator("#btn-open-vle-modal").click()
-            page.locator("#vle-cookie-input").fill("MoodleSession=demo_ui_cookie_123456")
-            page.locator("#vle-verify-live").uncheck()
-            page.locator("#btn-submit-cookie").click()
-
-            page.locator("#vle-status-text").wait_for(timeout=8000)
+            # 3) Phien VLE da duoc lien ket tu dong sau khi dang nhap -> hien Da ket noi VLE + TTL
+            save_vle_session(
+                uid,
+                {
+                    "cookies": [
+                        {
+                            "name": "CAKEPHP",
+                            "value": "demo_ui_cookie_123456",
+                            "domain": "vle.hcmue.edu.vn",
+                            "path": "/",
+                            "secure": True,
+                            "httpOnly": False,
+                        }
+                    ],
+                    "origins": [],
+                },
+            )
+            page.reload(wait_until="domcontentloaded")
             page.wait_for_function(
                 "() => document.getElementById('vle-status-text')?.textContent?.includes('Đã kết nối VLE')",
                 timeout=8000,
             )
             assert page.locator("#vle-ttl-timer").is_visible()
 
-            # 4) Ngat ket noi VLE -> xoa phien tren Redis & cap nhat UI
+            # 4) Ngat ket noi VLE -> xoa phien tren Redis & cap nhat UI -> mo Modal chi co form tai khoan VLE
             page.locator("#btn-disconnect-vle").click()
             page.wait_for_function(
                 "() => document.getElementById('vle-status-text')?.textContent?.includes('Chưa kết nối VLE')",
                 timeout=8000,
             )
+            page.locator("#btn-open-vle-modal").click()
+            page.locator("#vle-username-input").wait_for(state="visible", timeout=5000)
+            assert page.locator("#form-vle-cookie").count() == 0
+            page.locator("#btn-close-vle-modal").click()
 
             browser.close()
             pub_thread.join(timeout=3)
 
         assert page_errors == [], f"JS page errors detected: {page_errors}"
     finally:
+        revoke_vle_session(uid)
         redis_client.delete(key_job_cancel(scan_id))
         redis_client.delete(f"job_progress_last:{scan_id}")
         with transactional_scope() as db:

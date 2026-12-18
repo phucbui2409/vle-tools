@@ -304,7 +304,7 @@ def vle_direct_login(payload: VleLoginRequest, db: Session = Depends(get_db)) ->
     except httpx.HTTPError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Không thể kết nối tới vle.hcmue.edu.vn để xác thực. Vui lòng thử lại hoặc dùng tab Nạp Cookie VLE.",
+            detail="Không thể kết nối tới vle.hcmue.edu.vn để xác thực. Vui lòng thử lại sau ít phút.",
         ) from exc
     finally:
         payload.mat_khau = ""
