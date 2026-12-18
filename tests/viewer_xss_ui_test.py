@@ -184,6 +184,31 @@ def test_viewer_blocks_xss_and_renders_authenticated_infographic_playwright() ->
             assert audit["svgDataImgs"] == 0
             assert audit["loadedBlobImgs"] == 1
 
+            # 3) Day 39: Bat Split Editor, chinh sua + luu PUT /api/v1/markdown/{id}, kiem tra cap nhat DB & preview
+            page.locator("#btn-toggle-split").click()
+            editor = page.locator("#markdown-editor-textarea")
+            editor.wait_for(state="visible", timeout=5000)
+            current_val = editor.input_value()
+            editor.fill(current_val + "\n\n## Ghi chú ôn tập bổ sung\n- Đã kiểm tra Split Editor.\n")
+            page.locator("#btn-save-markdown").click()
+            page.locator("#viewer-banner").get_by_text("Đã lưu chỉnh sửa Markdown").wait_for(
+                timeout=8000
+            )
+            page.locator("#markdown-preview").get_by_text("Đã kiểm tra Split Editor.").wait_for(
+                timeout=8000
+            )
+
+            # 4) Kiem tra tai goi .zip & mo Modal Tai tom tat
+            with page.expect_download(timeout=10000) as dl_info:
+                page.locator("#btn-download-zip").click()
+            assert dl_info.value.suggested_filename.endswith(".zip")
+
+            page.locator("#btn-open-resummarize").click()
+            page.locator("#resummarize-modal").get_by_text("Tái tóm tắt (Không cần quét lại VLE)").wait_for(
+                state="visible", timeout=5000
+            )
+            page.locator("#btn-close-resum-modal").click()
+
             browser.close()
 
         assert page_errors == [], f"JS page errors: {page_errors}"

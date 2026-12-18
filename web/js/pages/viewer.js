@@ -6,7 +6,8 @@
  *   3. Authenticated blob loader cho /api/v1/assets/{id} (gui Bearer JWT trong header, khong lo token tren URL)
  */
 
-import { apiGet, getAccessToken } from "../core/api.js";
+import { apiGet, apiPost, apiPut, getAccessToken } from "../core/api.js";
+import { subscribeScanProgress } from "../core/sse.js";
 import { initAppShell } from "./layout.js";
 
 export const viewerState = {
@@ -450,9 +451,260 @@ async function populateDocSelectorAndResolveInitialId() {
   }
 }
 
+function applySplitModeLayout() {
+  const toc = document.getElementById("viewer-toc-sidebar");
+  const editorPane = document.getElementById("viewer-editor-pane");
+  const previewPane = document.getElementById("viewer-preview-pane");
+  const toggleBtn = document.getElementById("btn-toggle-split");
+  const saveBtn = document.getElementById("btn-save-markdown");
+
+  if (!toc || !editorPane || !previewPane) return;
+  if (viewerState.splitMode) {
+    toc.classList.add("hidden");
+    editorPane.classList.remove("hidden");
+    editorPane.className = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-6";
+    previewPane.className = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-6";
+    if (toggleBtn) toggleBtn.textContent = "Đóng Editor";
+    saveBtn?.classList.remove("hidden");
+  } else {
+    toc.classList.remove("hidden");
+    editorPane.classList.add("hidden");
+    previewPane.className = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-9";
+    if (toggleBtn) toggleBtn.textContent = "Split Editor";
+    if (!viewerState.isDirty) saveBtn?.classList.add("hidden");
+  }
+}
+
+function buildEditorPreviewMarkdown(rawEditedText) {
+  let text = String(rawEditedText || "");
+  const assets = (viewerState.currentDoc && viewerState.currentDoc.infographics) || [];
+  for (const a of assets) {
+    text = text.replaceAll(`](${a.relative_zip_path})`, `](${a.api_url})`);
+  }
+  return text;
+}
+
+async function triggerAuthenticatedDownload(format) {
+  const doc = viewerState.currentDoc;
+  if (!doc) {
+    showViewerBanner("Chưa có tài liệu Markdown nào để tải xuống.", "warning");
+    return;
+  }
+  try {
+    const token = getAccessToken();
+    const url = `/api/v1/markdown/${doc.id}/download?format=${encodeURIComponent(format)}`;
+    const resp = await window.fetch(url, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const blob = await resp.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = objUrl;
+    const baseName = doc.ten_file || `markdown_${doc.id}.md`;
+    a.download = format === "zip" ? baseName.replace(/\.md$/i, ".zip") : baseName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objUrl), 3000);
+    showViewerBanner(
+      format === "zip"
+        ? `Đã xuất gói ZIP (${a.download}) gồm .md và ảnh Infographic gốc lossless.`
+        : `Đã tải tệp Markdown độc lập (${a.download}) có nhúng sẵn ảnh Base64.`,
+      "success"
+    );
+  } catch (err) {
+    showViewerBanner(`Tải xuống thất bại: ${err.message}`, "error");
+  }
+}
+
+function wireEditorAndExportControls() {
+  const toggleBtn = document.getElementById("btn-toggle-split");
+  const saveBtn = document.getElementById("btn-save-markdown");
+  const copyBtn = document.getElementById("btn-copy-md");
+  const dlMdBtn = document.getElementById("btn-download-md-b64");
+  const dlZipBtn = document.getElementById("btn-download-zip");
+  const textarea = document.getElementById("markdown-editor-textarea");
+  const dirtyBadge = document.getElementById("editor-dirty-badge");
+
+  toggleBtn?.addEventListener("click", () => {
+    viewerState.splitMode = !viewerState.splitMode;
+    applySplitModeLayout();
+  });
+
+  let debounceTimer = null;
+  textarea?.addEventListener("input", () => {
+    viewerState.isDirty = true;
+    dirtyBadge?.classList.remove("hidden");
+    saveBtn?.classList.remove("hidden");
+    if (debounceTimer) window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => {
+      renderSafeMarkdownPreview(buildEditorPreviewMarkdown(textarea.value));
+    }, 250);
+  });
+
+  saveBtn?.addEventListener("click", async () => {
+    const doc = viewerState.currentDoc;
+    if (!doc || !textarea) return;
+    saveBtn.disabled = true;
+    try {
+      const updated = await apiPut(`/api/v1/markdown/${doc.id}`, {
+        noi_dung_md: textarea.value,
+      });
+      viewerState.currentDoc = updated;
+      viewerState.isDirty = false;
+      dirtyBadge?.classList.add("hidden");
+      renderMetadata(updated);
+      await renderSafeMarkdownPreview(updated.noi_dung_preview_md || updated.noi_dung_md || "");
+      showViewerBanner("Đã lưu chỉnh sửa Markdown & cập nhật checksum SHA-256 thành công!", "success");
+    } catch (err) {
+      showViewerBanner(`Lưu thay đổi thất bại: ${err.message}`, "error");
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  copyBtn?.addEventListener("click", async () => {
+    const text = textarea?.value || viewerState.currentDoc?.noi_dung_md || "";
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+      }
+      showViewerBanner("Đã sao chép toàn bộ nội dung Markdown vào Clipboard.", "success");
+    } catch (err) {
+      showViewerBanner(`Không thể sao chép vào Clipboard: ${err.message}`, "warning");
+    }
+  });
+
+  dlMdBtn?.addEventListener("click", () => triggerAuthenticatedDownload("md_base64"));
+  dlZipBtn?.addEventListener("click", () => triggerAuthenticatedDownload("zip"));
+}
+
+function wireResummarizeModal() {
+  const modal = document.getElementById("resummarize-modal");
+  const openBtn = document.getElementById("btn-open-resummarize");
+  const closeBtn = document.getElementById("btn-close-resum-modal");
+  const cancelBtn = document.getElementById("btn-cancel-resum-modal");
+  const form = document.getElementById("form-resummarize");
+  const errBox = document.getElementById("resum-modal-error");
+  const modeSel = document.getElementById("resum-mode-select");
+  const provSel = document.getElementById("resum-provider-select");
+  const profSel = document.getElementById("resum-profile-select");
+
+  if (!modal || !openBtn || !form) return;
+
+  const syncProv = () => {
+    const offline = modeSel.value === "TEXTRANK_OFFLINE";
+    provSel.disabled = offline;
+    if (offline) provSel.value = "none";
+    else if (provSel.value === "none") provSel.value = "gemini";
+  };
+  modeSel?.addEventListener("change", syncProv);
+  syncProv();
+
+  const closeModal = () => {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    errBox?.classList.add("hidden");
+  };
+
+  openBtn.addEventListener("click", async () => {
+    if (!viewerState.currentDoc) {
+      showViewerBanner("Hãy mở một tài liệu Markdown trước khi tái tóm tắt.", "warning");
+      return;
+    }
+    errBox?.classList.add("hidden");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    try {
+      const profiles = await apiGet("/api/v1/profiles");
+      if (profSel && Array.isArray(profiles)) {
+        profSel.textContent = "";
+        const keepOpt = document.createElement("option");
+        keepOpt.value = "";
+        keepOpt.textContent = "Giữ nguyên hồ sơ hiện tại";
+        profSel.appendChild(keepOpt);
+        for (const p of profiles) {
+          const o = document.createElement("option");
+          o.value = String(p.id);
+          o.textContent = `${p.ten_cau_hinh}${p.is_system ? " [Mẫu]" : ""}`;
+          profSel.appendChild(o);
+        }
+      }
+    } catch {
+      // Bo qua neu khong tai duoc profiles
+    }
+  });
+
+  closeBtn?.addEventListener("click", closeModal);
+  cancelBtn?.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const doc = viewerState.currentDoc;
+    if (!doc) return;
+    const submitBtn = document.getElementById("btn-submit-resummarize");
+    submitBtn.disabled = true;
+    errBox?.classList.add("hidden");
+
+    const payload = {
+      cau_hinh_id: profSel?.value ? Number(profSel.value) : null,
+      che_do_tom_tat: modeSel.value,
+      nha_cung_cap_llm: modeSel.value === "TEXTRANK_OFFLINE" ? "none" : provSel.value,
+      che_do_nhung_anh: document.getElementById("resum-embed-select").value,
+    };
+
+    try {
+      await apiPost(`/api/v1/scans/${doc.phien_quet_id}/resummarize`, payload);
+      closeModal();
+      showViewerBanner(
+        `Đang tái tóm tắt phiên #${doc.phien_quet_id} từ dữ liệu sạch... Tự động tải bản mới khi xong.`,
+        "info"
+      );
+      subscribeScanProgress(doc.phien_quet_id, {
+        onProgress: (ev) => {
+          showViewerBanner(`Đang tái tóm tắt (${ev.percent || 0}%): ${ev.message || ""}`, "info");
+        },
+        onDone: async (ev) => {
+          if (ev.status === "hoan_tat") {
+            const newMdId = ev.detail && ev.detail.markdown_id;
+            if (newMdId) {
+              window.history.replaceState({}, "", `/viewer.html?id=${newMdId}`);
+              await loadMarkdownById(Number(newMdId));
+              showViewerBanner("Hoàn tất tái tóm tắt! Đã nạp phiên bản Markdown mới.", "success");
+            }
+          } else {
+            showViewerBanner(`Tái tóm tắt kết thúc với trạng thái: ${ev.status}`, "warning");
+          }
+        },
+      });
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent = err.message || "Không thể yêu cầu tái tóm tắt.";
+        errBox.classList.remove("hidden");
+      }
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+}
+
 async function bootViewer() {
   const user = await initAppShell("viewer");
   if (!user) return;
+  wireEditorAndExportControls();
+  wireResummarizeModal();
   await populateDocSelectorAndResolveInitialId();
 }
 
