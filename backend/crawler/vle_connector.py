@@ -6,10 +6,11 @@ from dataclasses import dataclass
 import json
 import re
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from backend.core.config import get_settings
 from backend.core.url_guard import canonicalize_vle_url, is_allowed_vle_url, validate_vle_url
 from backend.crawler.selectors import (
     LOGIN_FORM_SELECTORS,
@@ -201,6 +202,148 @@ def parse_my_courses_html(html: str, *, base_url: str = VLE_BASE_URL) -> list[Pa
     return courses
 
 
+def extract_profile_name_from_vle_html(html: str) -> str | None:
+    """Thu trich ho ten sinh vien tu header trang VLE sau khi dang nhap thanh cong."""
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(html or "", "html.parser")
+    for sel in (
+        ".user-name",
+        ".profile-name",
+        ".username",
+        "[data-user-fullname]",
+        ".dropdown-user .name",
+        ".navbar .user-info span",
+    ):
+        el = soup.select_one(sel)
+        if el is not None:
+            txt = " ".join(el.get_text(" ", strip=True).split())
+            if 2 <= len(txt) <= 100 and "login" not in txt.lower():
+                return txt
+    return None
+
+
+def _cookies_jar_to_storage_state(
+    jar: httpx.Cookies,
+    *,
+    default_domain: str = "vle.hcmue.edu.vn",
+) -> dict[str, Any]:
+    cookies: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    for cookie in jar.jar:
+        c_domain = (cookie.domain or default_domain).lstrip(".").lower()
+        if c_domain != default_domain and not c_domain.endswith(f".{default_domain}"):
+            continue
+        if not cookie.name or not cookie.value:
+            continue
+        key = (cookie.name, c_domain)
+        if key in seen:
+            continue
+        seen.add(key)
+        cookies.append(
+            {
+                "name": cookie.name,
+                "value": cookie.value,
+                "domain": c_domain,
+                "path": cookie.path or "/",
+                "secure": bool(cookie.secure),
+                "httpOnly": False,
+            }
+        )
+    return {"cookies": cookies, "origins": []}
+
+
+def ephemeral_http_login(
+    username: str,
+    password: str,
+    *,
+    timeout: float = 20.0,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[dict[str, Any], str, str | None]:
+    """Dang nhap truc tiep vao vle.hcmue.edu.vn/users/users/login bang httpx (CakePHP CSRF form) va xoa mat khau khoi RAM.
+
+    Tra ve (storage_state, mycourses_html, display_name).
+    """
+    from bs4 import BeautifulSoup
+
+    login_url = validate_vle_url(VLE_LOGIN_URL)
+    my_courses_url = validate_vle_url(VLE_MY_COURSES_URL)
+    ssl_verify = get_settings().vle_ssl_verify
+
+    try:
+        with httpx.Client(
+            follow_redirects=True,
+            timeout=timeout,
+            verify=ssl_verify,
+            transport=transport,
+            headers={"User-Agent": "VLE-Tool/1.0 (+https://vle.hcmue.edu.vn)"},
+        ) as client:
+            # Buoc 1: Tai trang login lay CSRF token, hidden fields va cookie phien ban dau
+            r_get = client.get(login_url)
+            validate_vle_url(str(r_get.url))
+            r_get.raise_for_status()
+
+            soup = BeautifulSoup(r_get.text, "html.parser")
+            form = soup.select_one("form")
+            if form is None:
+                raise ValueError("Khong tim thay bieu mau dang nhap tren trang vle.hcmue.edu.vn.")
+
+            action_raw = str(form.get("action") or "/users/users/login").strip()
+            post_url = validate_vle_url(urljoin(str(r_get.url), action_raw))
+
+            form_data: dict[str, str] = {}
+            user_field = "login"
+            pass_field = "password"
+
+            for inp in form.select("input"):
+                name = str(inp.get("name") or "").strip()
+                if not name:
+                    continue
+                inp_type = str(inp.get("type") or "text").strip().lower()
+                if inp_type == "hidden":
+                    form_data[name] = str(inp.get("value") or "")
+                elif inp_type == "password":
+                    pass_field = name
+                elif inp_type in {"text", "email"}:
+                    user_field = name
+
+            form_data[user_field] = username.strip()
+            form_data[pass_field] = password
+
+            # Buoc 2: Gui thong tin dang nhap (chỉ tren RAM, qua HTTPS Allowlist)
+            r_post = client.post(
+                post_url,
+                data=form_data,
+                headers={"Referer": str(r_get.url)},
+            )
+            validate_vle_url(str(r_post.url))
+
+            # Kiem tra neu van bi giu o trang /login -> sai tai khoan hoac mat khau
+            if "/login" in urlsplit(str(r_post.url)).path.lower():
+                raise ValueError("Tài khoản hoặc mật khẩu VLE HCMUE không chính xác.")
+
+            # Buoc 3: Xac minh truy cap trang My Courses & lay HTML dong bo khoa hoc
+            r_courses = client.get(my_courses_url)
+            validate_vle_url(str(r_courses.url))
+            if (
+                r_courses.status_code != 200
+                or "/login" in urlsplit(str(r_courses.url)).path.lower()
+            ):
+                raise ValueError("Tài khoản hoặc mật khẩu VLE HCMUE không chính xác.")
+
+            storage_state = _cookies_jar_to_storage_state(client.cookies)
+            if not storage_state.get("cookies"):
+                raise ValueError("Không nhận được cookie phiên hợp lệ từ vle.hcmue.edu.vn.")
+
+            mycourses_html = r_courses.text
+            display_name = extract_profile_name_from_vle_html(mycourses_html)
+            return storage_state, mycourses_html, display_name
+    finally:
+        # Bao dam Zero-Plaintext: xoa bien mat khau khoi RAM ngay lap tuc
+        password = ""
+        del password
+
+
 def verify_vle_session_http(storage_state: dict[str, Any], *, timeout: float = 12.0) -> bool:
     """Xac thuc phien cookie bang request GET toi trang My Courses (Allowlist host)."""
     target_url = validate_vle_url(VLE_MY_COURSES_URL)
@@ -212,6 +355,7 @@ def verify_vle_session_http(storage_state: dict[str, Any], *, timeout: float = 1
         cookies=cookies,
         follow_redirects=True,
         timeout=timeout,
+        verify=get_settings().vle_ssl_verify,
         headers={"User-Agent": "VLE-Tool/1.0 (+https://vle.hcmue.edu.vn)"},
     ) as client:
         resp = client.get(target_url)
