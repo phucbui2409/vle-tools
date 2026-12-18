@@ -9,6 +9,7 @@ import zipfile
 
 import httpx
 
+from backend.core.config import get_settings
 from backend.core.url_guard import validate_vle_url
 from backend.crawler.rate_limiter import (
     AuthLockoutProtectionError,
@@ -181,6 +182,7 @@ async def download_file_safely(
             cookies=cookies,
             follow_redirects=True,
             timeout=30.0,
+            verify=get_settings().vle_ssl_verify,
             headers={"User-Agent": "VLE-Tool/1.0 (+https://vle.hcmue.edu.vn)"},
         )
         if owns_client

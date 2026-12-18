@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from backend.core.database import get_db
 from backend.core.security import get_current_user
 from backend.crawler.vle_connector import (
+    ephemeral_http_login,
     ephemeral_playwright_login,
     parse_cookie_input_to_storage_state,
     verify_vle_session_http,
@@ -55,23 +56,29 @@ def connect_vle_session(
                 )
     else:
         try:
-            storage_state = asyncio.run(
-                ephemeral_playwright_login(payload.vle_username or "", payload.vle_password or "")
+            storage_state, _html, _name = ephemeral_http_login(
+                payload.vle_username or "", payload.vle_password or ""
             )
         except ValueError as exc:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)
             ) from exc
-        except ImportError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_501_NOT_IMPLEMENTED,
-                detail="Chế độ đăng nhập tạm yêu cầu chạy qua ARQ Worker có Playwright.",
-            ) from exc
         except Exception as exc:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Lỗi khi đăng nhập tạm thời tới vle.hcmue.edu.vn.",
-            ) from exc
+            try:
+                storage_state = asyncio.run(
+                    ephemeral_playwright_login(
+                        payload.vle_username or "", payload.vle_password or ""
+                    )
+                )
+            except ValueError as pw_exc:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED, detail=str(pw_exc)
+                ) from pw_exc
+            except Exception as pw_exc:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Lỗi khi đăng nhập tạm thời tới vle.hcmue.edu.vn.",
+                ) from pw_exc
         finally:
             payload.vle_password = None
 

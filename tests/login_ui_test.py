@@ -14,7 +14,7 @@ def test_static_frontend_shell_assets_served_over_https() -> None:
         ("/css/app.css", "vle-shell-header"),
         ("/js/core/api.js", "Authorization"),
         ("/js/core/auth.js", "enforceRouteGuard"),
-        ("/js/login.js", "/api/v1/auth/login"),
+        ("/js/login.js", "/api/v1/auth/vle-login"),
         ("/js/pages/layout.js", "initAppShell"),
         ("/js/pages/dashboard.js", "initAppShell"),
         ("/profiles.html", "/js/pages/profiles.js"),

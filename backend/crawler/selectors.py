@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 VLE_BASE_URL = "https://vle.hcmue.edu.vn"
-VLE_LOGIN_URL = "https://vle.hcmue.edu.vn/login"
+VLE_LOGIN_URL = "https://vle.hcmue.edu.vn/users/users/login"
 VLE_MY_COURSES_URL = "https://vle.hcmue.edu.vn/courses/courses/mycourses"
 
 # Danh sach selector du phong (fallback) cho form dang nhap LOOP LMS
 LOGIN_FORM_SELECTORS = {
     "username_inputs": [
-        'input[name="username"]',
+        'input#input_email',
         'input[name="login"]',
+        'input[name="username"]',
         'input[name="email"]',
         'input#username',
         'input[type="text"]',
     ],
     "password_inputs": [
+        'input#input_password',
         'input[name="password"]',
         'input#password',
         'input[type="password"]',
