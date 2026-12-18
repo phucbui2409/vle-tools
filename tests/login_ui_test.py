@@ -19,6 +19,8 @@ def test_static_frontend_shell_assets_served_over_https() -> None:
         ("/js/pages/dashboard.js", "initAppShell"),
         ("/profiles.html", "/js/pages/profiles.js"),
         ("/js/pages/profiles.js", "initAppShell"),
+        ("/stats.html", "/js/pages/stats.js"),
+        ("/js/pages/stats.js", "initAppShell"),
     ]
     with httpx.Client(verify=False, timeout=5.0) as client:
         for path, marker in expected_assets:
