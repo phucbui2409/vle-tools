@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bài 1.2: Kiến trúc HTTP và Mã trạng thái</title>
+  <style>.hidden { display: none; }</style>
+</head>
+<body>
+  <header class="vle-navbar">
+    <nav>Trang chủ | Khóa học của tôi | Đăng xuất</nav>
+  </header>
+  <aside class="sidebar">
+    <ul><li>Menu điều hướng trái</li><li>Lịch sự kiện</li></ul>
+  </aside>
+
+  <main class="lesson-body">
+    <article>
+      <h1>Kiến trúc giao thức HTTP/1.1 và HTTP/2</h1>
+      <p>Giao thức HTTP hoạt động theo mô hình <strong>Client–Server</strong> không trạng thái (stateless). Mỗi yêu cầu gồm dòng trạng thái, các header và phần thân (body).</p>
+
+      <h2>Bảng nhóm mã trạng thái HTTP</h2>
+      <table>
+        <thead>
+          <tr><th>Nhóm mã</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2xx</td><td>Thành công</td><td>200 OK, 201 Created</td></tr>
+          <tr><td>4xx</td><td>Lỗi từ phía Client</td><td>401 Unauthorized, 403 Forbidden, 404 Not Found</td></tr>
+          <tr><td>5xx</td><td>Lỗi từ phía Server</td><td>500 Internal Server Error</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Ví dụ yêu cầu GET</h2>
+      <pre><code>GET /api/v1/courses HTTP/1.1
+Host: vle.hcmue.edu.vn
+Authorization: Bearer &lt;token&gt;</code></pre>
+
+      <p>Đọc thêm tại <a href="https://vle.hcmue.edu.vn/courses/10421/refs/http">Tài liệu tham khảo HTTP</a>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>Bản quyền Trường ĐH Sư phạm TP.HCM — hotrovle@hcmue.edu.vn</p>
+  </footer>
+  <script>alert('xss_should_be_removed');</script>
+</body>
+</html>
