@@ -9,6 +9,7 @@ import redis as redis_sync
 from backend.core.config import get_settings
 from backend.core.database import check_database_connection
 from backend.routers import auth as auth_router
+from backend.routers import vle_session as vle_session_router
 from backend.services.audit_service import install_log_redaction
 
 settings = get_settings()
@@ -24,6 +25,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router.router)
+app.include_router(vle_session_router.router)
 
 
 @app.get("/api/v1/health", tags=["System"])
