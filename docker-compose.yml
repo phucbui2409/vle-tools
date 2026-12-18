@@ -76,8 +76,11 @@ services:
     volumes:
       - ./backend:/app/backend
       - ./tests:/app/tests:ro
+      - ./scripts:/app/scripts:ro
+      - ./db:/app/db:ro
       - ./web:/app/web:ro
       - ./docs:/app/docs:ro
+      - ./Caddyfile:/app/Caddyfile:ro
       - ./README.md:/app/README.md:ro
       - ./.gitignore:/app/.gitignore:ro
       - ./docker-compose.yml:/app/docker-compose.yml:ro

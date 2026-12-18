@@ -17,7 +17,7 @@ def test_caddyfile_configuration() -> None:
 
 
 def test_fastapi_direct_health() -> None:
-    resp = httpx.get("http://127.0.0.1:8000/api/v1/health", timeout=5.0)
+    resp = httpx.get("http://fastapi:8000/api/v1/health", timeout=5.0)
     assert resp.status_code == 200, f"Unexpected status: {resp.status_code}"
     data = resp.json()
     assert data["status"] == "ok"
