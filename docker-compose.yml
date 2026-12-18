@@ -65,6 +65,27 @@ services:
       retries: 5
       start_period: 5s
 
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.worker
+    container_name: vle_worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app/backend
+      - ./tests:/app/tests:ro
+      - asset_data:/app/assets_data
+    command: ["arq", "backend.worker.settings.WorkerSettings"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - vle_internal_net
+
   caddy:
     image: caddy:2-alpine
     container_name: vle_caddy
