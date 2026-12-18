@@ -82,7 +82,7 @@ def ocr_image_vietnamese(
             pass
 
     processed = preprocess_image_for_ocr(image)
-    raw = pytesseract.image_to_string(processed, lang=lang, config="--psm 6")
+    raw = pytesseract.image_to_string(processed, lang=lang, config="--psm 3")
     return unicodedata.normalize("NFC", raw or "").strip()
 
 
