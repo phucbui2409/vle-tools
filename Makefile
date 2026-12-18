@@ -29,10 +29,11 @@ db-reset:
 	docker compose up -d fastapi caddy
 
 test:
-	docker compose exec -T fastapi python -m pytest -v tests/
+	docker compose exec -T worker python -m pytest -v tests/
 
 lint:
-	docker compose exec -T fastapi python -m compileall -q backend tests
+	docker compose exec -T worker python -c "import ast, pathlib; [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for root in ('backend', 'tests') for p in pathlib.Path(root).rglob('*.py')]; print('Python AST lint OK')"
+	docker compose exec -T worker python -m pytest -q tests/docs_test.py
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
