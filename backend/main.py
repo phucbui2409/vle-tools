@@ -11,6 +11,7 @@ from backend.core.database import check_database_connection
 from backend.routers import assets as assets_router
 from backend.routers import auth as auth_router
 from backend.routers import courses as courses_router
+from backend.routers import scans as scans_router
 from backend.routers import vle_session as vle_session_router
 from backend.services.audit_service import install_log_redaction
 
@@ -29,6 +30,7 @@ app = FastAPI(
 app.include_router(auth_router.router)
 app.include_router(vle_session_router.router)
 app.include_router(courses_router.router)
+app.include_router(scans_router.router)
 app.include_router(assets_router.router)
 
 
