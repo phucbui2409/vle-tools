@@ -10,12 +10,13 @@ from backend.models.models import AuditLog, NguoiDung
 def test_static_frontend_shell_assets_served_over_https() -> None:
     expected_assets = [
         ("/login.html", "VLE-Tool HCMUE"),
-        ("/index.html", "initAppShell"),
+        ("/index.html", "/js/pages/dashboard.js"),
         ("/css/app.css", "vle-shell-header"),
         ("/js/core/api.js", "Authorization"),
         ("/js/core/auth.js", "enforceRouteGuard"),
         ("/js/login.js", "/api/v1/auth/login"),
         ("/js/pages/layout.js", "initAppShell"),
+        ("/js/pages/dashboard.js", "initAppShell"),
     ]
     with httpx.Client(verify=False, timeout=5.0) as client:
         for path, marker in expected_assets:
