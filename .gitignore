@@ -438,5 +438,7 @@ assets_data/
 *.cookie
 *.cookies
 storage_state*.json
-*vle_session*
+*vle_session*.json
+*vle_session*.txt
+*vle_session*.cookie
 *.pyo
