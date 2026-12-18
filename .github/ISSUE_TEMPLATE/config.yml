@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Báo cáo lỗ hổng bảo mật (Security Advisory)
+    url: https://github.com/phucbui2409/vle-tools/security/advisories/new
+    about: Báo cáo riêng tư các lỗ hổng bảo mật thay vì mở Issue công khai.
+  - name: Tài liệu dự án & Hướng dẫn sử dụng
+    url: https://github.com/phucbui2409/vle-tools/blob/main/docs/README.md
+    about: Tra cứu hướng dẫn cài đặt Docker, kiến trúc hệ thống, bảo mật và cách sử dụng VLE-Tool.

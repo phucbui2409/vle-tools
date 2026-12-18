@@ -82,6 +82,12 @@ services:
       - ./docs:/app/docs:ro
       - ./Caddyfile:/app/Caddyfile:ro
       - ./README.md:/app/README.md:ro
+      - ./LICENSE:/app/LICENSE:ro
+      - ./Makefile:/app/Makefile:ro
+      - ./CODE_OF_CONDUCT.md:/app/CODE_OF_CONDUCT.md:ro
+      - ./CONTRIBUTING.md:/app/CONTRIBUTING.md:ro
+      - ./SECURITY.md:/app/SECURITY.md:ro
+      - ./.github:/app/.github:ro
       - ./.gitignore:/app/.gitignore:ro
       - ./docker-compose.yml:/app/docker-compose.yml:ro
       - asset_data:/app/assets_data
