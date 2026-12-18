@@ -4,6 +4,7 @@
  */
 
 import { apiDelete, apiGet, apiPost } from "../core/api.js";
+import { subscribeScanProgress } from "../core/sse.js";
 import { initAppShell } from "./layout.js";
 
 const state = {
@@ -14,6 +15,13 @@ const state = {
   scans: [],
   profiles: [],
   searchQuery: "",
+  activeTracker: {
+    scanId: null,
+    courseTitle: "",
+    subscription: null,
+    logs: [],
+    lastEvent: null,
+  },
   tocModal: {
     course: null,
     sections: [],
@@ -21,6 +29,20 @@ const state = {
     actionOverrides: {},
   },
 };
+
+const ACTIVE_SCAN_STATUSES = new Set([
+  "cho_xu_ly",
+  "dang_quet",
+  "dang_trich_xuat",
+  "dang_tom_tat",
+]);
+
+const PIPELINE_PHASES = [
+  { key: "crawl_filter", label: "1. Quét & Lọc 3 nhóm", minPct: 5 },
+  { key: "extract", label: "2. Trích xuất đa phương thức", minPct: 28 },
+  { key: "summarize", label: "3. Tóm tắt kiến thức", minPct: 62 },
+  { key: "compile_verify", label: "4. Biên dịch & Kiểm chứng", minPct: 90 },
+];
 
 const ACTION_BADGES = {
   tom_tat: { label: "Tóm tắt", cls: "bg-emerald-100 text-emerald-800 border-emerald-200", group: "EXTRACT_AND_SUMMARIZE" },
@@ -322,6 +344,17 @@ function renderRecentScans() {
       );
       openBtn.href = `/viewer.html?id=${scan.latest_markdown_id}`;
       right.appendChild(openBtn);
+    } else if (ACTIVE_SCAN_STATUSES.has(scan.trang_thai)) {
+      const trackBtn = el(
+        "button",
+        "rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100",
+        "Theo dõi"
+      );
+      trackBtn.type = "button";
+      trackBtn.addEventListener("click", () => {
+        startLiveScanTracker(scan.id, scan.ten_khoa_hoc || `Khóa học #${scan.khoa_hoc_id}`);
+      });
+      right.appendChild(trackBtn);
     }
 
     row.append(left, right);
@@ -799,6 +832,207 @@ function wireTocScanModal() {
   });
 }
 
+function renderActiveScanTracker() {
+  const host = document.getElementById("active-scan-section");
+  if (!host) return;
+  const tracker = state.activeTracker;
+  if (!tracker.scanId) {
+    host.classList.add("hidden");
+    host.textContent = "";
+    return;
+  }
+
+  host.classList.remove("hidden");
+  host.textContent = "";
+
+  const ev = tracker.lastEvent || {
+    status: "cho_xu_ly",
+    percent: 0,
+    phase: "snapshot",
+    message: "Đang kết nối luồng tiến độ thời gian thực...",
+  };
+  const pct = Math.max(0, Math.min(100, Number(ev.percent || 0)));
+  const isRunning = ACTIVE_SCAN_STATUSES.has(ev.status);
+  const statusMeta = SCAN_STATUS_LABELS[ev.status] || {
+    text: ev.status,
+    cls: "bg-slate-100 text-slate-700",
+  };
+
+  // Header row
+  const header = el("div", "flex flex-wrap items-center justify-between gap-3");
+  const titleWrap = el("div", "");
+  titleWrap.appendChild(
+    el("h2", "text-base font-bold text-slate-900", `Tiến độ phiên quét #${tracker.scanId} — ${tracker.courseTitle}`)
+  );
+  titleWrap.appendChild(el("p", "mt-0.5 text-xs text-slate-600", ev.message || ""));
+
+  const controls = el("div", "flex flex-wrap items-center gap-2");
+  controls.appendChild(
+    el("span", `rounded-full px-3 py-1 text-xs font-semibold ${statusMeta.cls}`, `${statusMeta.text} · ${pct}%`)
+  );
+
+  if (isRunning) {
+    const cancelBtn = el(
+      "button",
+      "rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100",
+      "Hủy phiên quét"
+    );
+    cancelBtn.id = "btn-cancel-active-scan";
+    cancelBtn.type = "button";
+    cancelBtn.addEventListener("click", async () => {
+      cancelBtn.disabled = true;
+      try {
+        await apiPost(`/api/v1/scans/${tracker.scanId}/cancel`, {});
+        showBanner(`Đã gửi yêu cầu hủy phiên quét #${tracker.scanId}.`, "warning");
+      } catch (err) {
+        showBanner(`Không thể hủy phiên quét: ${err.message}`, "error");
+        cancelBtn.disabled = false;
+      }
+    });
+    controls.appendChild(cancelBtn);
+  }
+
+  const mdId = ev.detail && ev.detail.markdown_id;
+  if (ev.status === "hoan_tat" && mdId) {
+    const resultLink = el(
+      "a",
+      "rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700",
+      "Mở kết quả Markdown"
+    );
+    resultLink.id = "btn-open-scan-result";
+    resultLink.href = `/viewer.html?id=${mdId}`;
+    controls.appendChild(resultLink);
+  }
+
+  if (!isRunning) {
+    const dismissBtn = el(
+      "button",
+      "rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-500 hover:bg-slate-100",
+      "Ẩn"
+    );
+    dismissBtn.type = "button";
+    dismissBtn.addEventListener("click", () => {
+      stopLiveScanTracker();
+      state.activeTracker.scanId = null;
+      renderActiveScanTracker();
+    });
+    controls.appendChild(dismissBtn);
+  }
+
+  header.append(titleWrap, controls);
+
+  // Progress bar
+  const barWrap = el("div", "mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100");
+  const barColor =
+    ev.status === "that_bai"
+      ? "bg-red-500"
+      : ev.status === "da_huy"
+      ? "bg-amber-500"
+      : ev.status === "hoan_tat"
+      ? "bg-emerald-600"
+      : "bg-blue-600";
+  const barFill = el("div", `h-full transition-all duration-300 ${barColor}`);
+  barFill.id = "active-scan-progress-bar";
+  barFill.style.width = `${pct}%`;
+  barWrap.appendChild(barFill);
+
+  // 4-phase pills
+  const phasesRow = el("div", "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4");
+  for (const ph of PIPELINE_PHASES) {
+    const reached = pct >= ph.minPct || ev.status === "hoan_tat";
+    const phBox = el(
+      "div",
+      `rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+        reached
+          ? "border-blue-200 bg-blue-50 text-blue-800"
+          : "border-slate-200 bg-slate-50 text-slate-400"
+      }`,
+      ph.label
+    );
+    phasesRow.appendChild(phBox);
+  }
+
+  // Live resource log box
+  const logBox = el(
+    "div",
+    "mt-3 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-[11px] text-slate-100"
+  );
+  logBox.id = "active-scan-logs";
+  for (const line of tracker.logs.slice(-40)) {
+    logBox.appendChild(el("div", "", line));
+  }
+
+  host.append(header, barWrap, phasesRow, logBox);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+function stopLiveScanTracker() {
+  if (state.activeTracker.subscription) {
+    state.activeTracker.subscription.close();
+    state.activeTracker.subscription = null;
+  }
+}
+
+export function startLiveScanTracker(scanId, courseTitle = "") {
+  stopLiveScanTracker();
+  state.activeTracker = {
+    scanId,
+    courseTitle: courseTitle || `Phiên #${scanId}`,
+    subscription: null,
+    logs: [`[${new Date().toLocaleTimeString("vi-VN")}] Đang kết nối SSE cho phiên #${scanId}...`],
+    lastEvent: {
+      scan_id: scanId,
+      phase: "snapshot",
+      status: "cho_xu_ly",
+      percent: 0,
+      message: "Đang chờ ARQ Worker tiếp nhận phiên quét...",
+    },
+  };
+  renderActiveScanTracker();
+
+  const appendLog = (data) => {
+    const ts = new Date().toLocaleTimeString("vi-VN");
+    const pct = Number(data.percent ?? 0);
+    const msg = data.message || data.status || "";
+    const line = `[${ts}] (${pct}%) ${msg}`;
+    if (state.activeTracker.logs[state.activeTracker.logs.length - 1] !== line) {
+      state.activeTracker.logs.push(line);
+    }
+  };
+
+  state.activeTracker.subscription = subscribeScanProgress(scanId, {
+    onProgress: (data) => {
+      state.activeTracker.lastEvent = data;
+      appendLog(data);
+      renderActiveScanTracker();
+    },
+    onDone: async (data) => {
+      state.activeTracker.lastEvent = data;
+      appendLog(data);
+      // Neu hoan tat ma chua kem markdown_id trong detail, lay them tu GET /scans/{id}
+      if (data.status === "hoan_tat" && !(data.detail && data.detail.markdown_id)) {
+        try {
+          const det = await apiGet(`/api/v1/scans/${scanId}`);
+          if (det.latest_markdown_id) {
+            state.activeTracker.lastEvent = {
+              ...data,
+              percent: 100,
+              detail: { ...(data.detail || {}), markdown_id: det.latest_markdown_id },
+            };
+          }
+        } catch {
+          // Bo qua neu khong tai duoc chi tiet
+        }
+      }
+      renderActiveScanTracker();
+      await refreshDashboardData();
+    },
+    onError: () => {
+      // EventSource se tu dong reconnect neu mang gian doan tam thoi
+    },
+  });
+}
+
 async function bootDashboard() {
   const user = await initAppShell("dashboard");
   if (!user) return;
@@ -806,7 +1040,18 @@ async function bootDashboard() {
   wireVleModal();
   wireToolbar();
   wireTocScanModal();
+  window.addEventListener("vle:scan-started", (ev) => {
+    const scan = ev.detail && ev.detail.scan;
+    if (scan) startLiveScanTracker(scan.id, scan.ten_khoa_hoc);
+  });
+
   await Promise.all([refreshVleStatus(), refreshDashboardData()]);
+
+  // Tu dong bat lai thanh theo doi neu nguoi dung co phien dang chay
+  const running = state.scans.find((s) => ACTIVE_SCAN_STATUSES.has(s.trang_thai));
+  if (running) {
+    startLiveScanTracker(running.id, running.ten_khoa_hoc);
+  }
 }
 
 bootDashboard();
