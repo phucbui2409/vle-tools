@@ -106,8 +106,11 @@ COURSE_TREE_SELECTORS = {
 FORBIDDEN_EXAM_CLICK_KEYWORDS = (
     "start attempt",
     "attempt quiz",
+    "re-attempt quiz",
+    "continue the last attempt",
     "begin exam",
     "bắt đầu làm bài",
+    "tiếp tục làm bài",
     "tham gia thi ngay",
     "làm bài ngay",
     "start quiz",

@@ -76,6 +76,11 @@ services:
     volumes:
       - ./backend:/app/backend
       - ./tests:/app/tests:ro
+      - ./web:/app/web:ro
+      - ./docs:/app/docs:ro
+      - ./README.md:/app/README.md:ro
+      - ./.gitignore:/app/.gitignore:ro
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
       - asset_data:/app/assets_data
     command: ["arq", "backend.worker.settings.WorkerSettings"]
     depends_on:
