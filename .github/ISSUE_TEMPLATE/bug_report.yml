@@ -1,0 +1,91 @@
+name: Báo lỗi (Bug Report)
+description: Báo cáo lỗi khi quét VLE, trích xuất học liệu, tóm tắt Markdown, giao diện Web hoặc Docker.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã dành thời gian báo lỗi giúp cải thiện **VLE-Tool**!
+        > **Lưu ý bảo mật:** Tuyệt đối **không** dán mật khẩu VLE, cookie phiên `vle.hcmue.edu.vn`, JWT hay API key vào Issue công khai. Nếu đây là lỗ hổng bảo mật, hãy báo cáo riêng tư theo [Chính sách Bảo mật (SECURITY.md)](https://github.com/phucbui2409/vle-tools/blob/main/SECURITY.md).
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Thành phần bị ảnh hưởng
+      description: Chọn khu vực xảy ra lỗi.
+      options:
+        - Crawler & Kết nối VLE (vle.hcmue.edu.vn)
+        - Parser đa phương thức (PDF / Video / Voice / Infographic / SCORM / Office / HTML)
+        - Động cơ tóm tắt (TextRank / LLM Map-Reduce / Hybrid)
+        - Markdown Exporter / Verifier / Tải .md & .zip
+        - Backend FastAPI / Database / Redis
+        - Giao diện Web UI (HTML / JS / CSS / Preview)
+        - Docker / Caddy / Cài đặt & Triển khai
+        - Tài liệu (Docs)
+        - Khác
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản hoặc Commit
+      description: Phiên bản VLE-Tool đang chạy (VD v1.0.0 hoặc mã commit từ `git rev-parse --short HEAD`).
+      placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi
+      description: Mô tả rõ ràng, ngắn gọn điều gì đang bị sai.
+      placeholder: Khi quét khóa học có tệp PDF scan tiếng Việt, tiến trình bị dừng ở pha trích xuất...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện
+      description: Liệt kê từng bước cụ thể để tái hiện lại lỗi.
+      placeholder: |
+        1. Kết nối phiên VLE và chọn khóa học '...'
+        2. Chọn chế độ tóm tắt '...' và bấm Quét
+        3. Quan sát lỗi xuất hiện tại...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Kết quả mong đợi vs Thực tế
+      description: Bạn mong đợi hệ thống làm gì và thực tế đã xảy ra điều gì?
+      placeholder: |
+        - **Mong đợi:** ...
+        - **Thực tế:** ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log liên quan & Môi trường chạy (tùy chọn)
+      description: Dán đoạn log từ `docker compose logs` (đã che mờ thông tin nhạy cảm) kèm hệ điều hành / phiên bản Docker / trình duyệt.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Xác nhận trước khi gửi
+      options:
+        - label: Tôi đã tìm kiếm và xác nhận chưa có Issue nào báo lỗi tương tự.
+          required: true
+        - label: Tôi đã xóa sạch mật khẩu VLE, cookie phiên, JWT và API key khỏi mô tả và log.
+          required: true
+        - label: Tôi xác nhận đây không phải là lỗ hổng bảo mật cần báo cáo riêng tư.
+          required: true
