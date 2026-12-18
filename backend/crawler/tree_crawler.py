@@ -9,6 +9,7 @@ from typing import Any
 from bs4 import BeautifulSoup
 import httpx
 
+from backend.core.config import get_settings
 from backend.core.url_guard import canonicalize_vle_url, validate_vle_url
 from backend.crawler.resource_filter import (
     classify_resource,
@@ -168,6 +169,7 @@ def fetch_vle_html_with_session(
         cookies=cookies,
         follow_redirects=True,
         timeout=timeout,
+        verify=get_settings().vle_ssl_verify,
         headers={"User-Agent": "VLE-Tool/1.0 (+https://vle.hcmue.edu.vn)"},
     ) as client:
         resp = client.get(safe_url)

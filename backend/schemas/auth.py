@@ -41,6 +41,24 @@ class LoginRequest(BaseModel):
         return v.strip().lower()
 
 
+class VleLoginRequest(BaseModel):
+    ten_dang_nhap: str = Field(..., min_length=1, max_length=120)
+    mat_khau: str = Field(..., min_length=1, max_length=128)
+    auto_sync_courses: bool = True
+
+    @field_validator("ten_dang_nhap")
+    @classmethod
+    def normalize_vle_identifier(cls, v: str) -> str:
+        return v.strip()
+
+
+class VleCookieLoginRequest(BaseModel):
+    cookie_input: str = Field(..., min_length=3, max_length=16000)
+    ten_tai_khoan: str | None = Field(default=None, max_length=100)
+    verify_live: bool = True
+    auto_sync_courses: bool = True
+
+
 class ChangePasswordRequest(BaseModel):
     mat_khau_cu: str = Field(..., min_length=1, max_length=128)
     mat_khau_moi: str = Field(..., min_length=8, max_length=128)
@@ -63,6 +81,9 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     user: UserOut
+    vle_connected: bool = False
+    vle_expires_in_seconds: int = 0
+    synced_courses_count: int = 0
 
 
 class MessageResponse(BaseModel):

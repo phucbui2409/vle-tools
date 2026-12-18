@@ -158,14 +158,19 @@ export async function initAppShell(activePage, { requireAdmin = false } = {}) {
     "rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700",
     `${user.ho_ten} (${user.vai_tro})`
   );
-  const openPwModal = buildChangePasswordModal();
-  const pwBtn = createEl(
-    "button",
-    "rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50",
-    "Đổi MK"
-  );
-  pwBtn.type = "button";
-  pwBtn.addEventListener("click", openPwModal);
+  right.appendChild(userTag);
+
+  if (user.vai_tro === "admin") {
+    const openPwModal = buildChangePasswordModal();
+    const pwBtn = createEl(
+      "button",
+      "rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50",
+      "Đổi MK"
+    );
+    pwBtn.type = "button";
+    pwBtn.addEventListener("click", openPwModal);
+    right.appendChild(pwBtn);
+  }
 
   const logoutBtn = createEl(
     "button",
@@ -175,7 +180,7 @@ export async function initAppShell(activePage, { requireAdmin = false } = {}) {
   logoutBtn.type = "button";
   logoutBtn.addEventListener("click", () => logoutUser());
 
-  right.append(userTag, pwBtn, logoutBtn);
+  right.appendChild(logoutBtn);
   inner.append(brand, nav, right);
   header.appendChild(inner);
   headerHost.appendChild(header);

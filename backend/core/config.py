@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     # Crawler & SSRF Allowlist
     vle_allowed_host: str = Field(default="vle.hcmue.edu.vn")
     vle_extra_media_hosts: str = Field(default="")
+    vle_ssl_verify: bool = Field(default=False)
     vle_rate_limit_rps: float = Field(default=2.0, gt=0.0, le=10.0)
     vle_rate_limit_burst: int = Field(default=4, ge=1, le=20)
 
