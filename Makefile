@@ -29,7 +29,7 @@ db-reset:
 	docker compose up -d fastapi caddy
 
 test:
-	docker compose exec -T fastapi pytest -v tests/
+	docker compose exec -T fastapi python -m pytest -v tests/
 
 lint:
 	docker compose exec -T fastapi python -m compileall -q backend tests
