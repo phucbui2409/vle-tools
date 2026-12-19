@@ -27,7 +27,7 @@ function bindMascotInteractions() {
   syncMascotEyes();
 
   const pupilGroups = mascotEl.querySelectorAll(".vle-pupils");
-  const MAX_OFFSET = 7;
+  const MAX_OFFSET = 4;
 
   document.addEventListener("mousemove", (e) => {
     const rect = mascotEl.getBoundingClientRect();

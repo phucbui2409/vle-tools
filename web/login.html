@@ -88,13 +88,11 @@
 
               <!-- Open Shiny Glossy Eyes (idle / focus) -->
               <g class="vle-eyes-open">
+                <circle cx="114" cy="128" r="14" fill="#0F172A" />
+                <circle cx="166" cy="128" r="14" fill="#0F172A" />
                 <g class="vle-pupils">
-                  <circle cx="114" cy="128" r="14" fill="#0F172A" />
-                  <circle cx="109" cy="123" r="5" fill="#FFFFFF" />
-                  <circle cx="119" cy="132" r="2.2" fill="#FFFFFF" opacity="0.85" />
-                  <circle cx="166" cy="128" r="14" fill="#0F172A" />
-                  <circle cx="161" cy="123" r="5" fill="#FFFFFF" />
-                  <circle cx="171" cy="132" r="2.2" fill="#FFFFFF" opacity="0.85" />
+                  <circle cx="119" cy="123" r="4.8" fill="#FFFFFF" />
+                  <circle cx="171" cy="123" r="4.8" fill="#FFFFFF" />
                 </g>
               </g>
 
@@ -110,14 +108,21 @@
                 <path d="M153 126 Q166 138 179 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
               </g>
 
-              <!-- One-Eye Open (when password is hidden / default) -->
+              <!-- One-Eye Half-Open / Peek (when password is hidden / default) -->
               <g class="vle-eyes-peek">
+                <defs>
+                  <clipPath id="vle-half-eye-right">
+                    <rect x="148" y="127" width="36" height="22" />
+                  </clipPath>
+                </defs>
                 <path d="M101 126 Q114 138 127 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
-                <g class="vle-pupils">
+                <g clip-path="url(#vle-half-eye-right)">
                   <circle cx="166" cy="128" r="14" fill="#0F172A" />
-                  <circle cx="161" cy="123" r="5" fill="#FFFFFF" />
-                  <circle cx="171" cy="132" r="2.2" fill="#FFFFFF" opacity="0.85" />
+                  <g class="vle-pupils">
+                    <circle cx="166" cy="133" r="3.2" fill="#FFFFFF" />
+                  </g>
                 </g>
+                <path d="M151 127 Q166 124 181 127" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" fill="none" />
               </g>
 
               <!-- Tiny Cute Rounded Beak -->
