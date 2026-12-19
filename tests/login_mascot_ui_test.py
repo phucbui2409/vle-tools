@@ -57,27 +57,27 @@ def test_login_mascot_playwright_interactive_states() -> None:
         mascot = page.locator("#vle-mascot")
         assert mascot.is_visible()
         assert page.locator("#mascot-bubble").count() == 0
+        # Default when password is hidden -> 1 eye open (peek)
+        assert mascot.get_attribute("data-mascot-state") == "peek"
+
+        # 1. Click 'Hiện' toggle -> password shown -> 2 eyes open (idle)
+        page.locator('[data-toggle-password="login-password"]').click()
         assert mascot.get_attribute("data-mascot-state") == "idle"
 
-        # 1. Focus username -> mascot leans toward form (focus)
-        page.locator("#login-username").focus()
-        assert mascot.get_attribute("data-mascot-state") == "focus"
-
-        # 2. Focus password (hidden) -> mascot shyly covers eyes (shy)
-        page.locator("#login-password").focus()
-        assert mascot.get_attribute("data-mascot-state") == "shy"
-
-        # 3. Click 'Hiện' toggle -> mascot peeks playfully (peek)
+        # 2. Click 'Ẩn' toggle -> password hidden -> 1 eye open (peek)
         page.locator('[data-toggle-password="login-password"]').click()
         assert mascot.get_attribute("data-mascot-state") == "peek"
 
-        # 4. Click 'Ẩn' toggle -> mascot covers eyes again (shy)
-        page.locator('[data-toggle-password="login-password"]').click()
-        assert mascot.get_attribute("data-mascot-state") == "shy"
-
-        # 5. Click mascot -> happy hop reaction
+        # 3. Click mascot -> NO click hop effect, state stays unchanged
         mascot.click()
-        assert mascot.get_attribute("data-mascot-state") == "happy"
+        assert mascot.get_attribute("data-mascot-state") == "peek"
+
+        # 4. Move mouse -> pupils track cursor via transform
+        page.mouse.move(1100, 300)
+        transform_val = page.evaluate(
+            "() => document.querySelector('#vle-mascot .vle-eyes-peek .vle-pupils')?.style.transform || ''"
+        )
+        assert "translate(" in transform_val
 
         # Confirm label text and removed elements in rendered DOM
         assert (page.locator('label[for="login-username"]').text_content() or "").strip() == "Tài khoản VLE"

@@ -52,12 +52,9 @@
           <!-- Cute Interactive Animated Mascot: Bé Cú VLE -->
           <div
             id="vle-mascot"
-            data-mascot-state="idle"
-            role="button"
-            tabindex="0"
-            aria-label="Bé Cú VLE dễ thương — bấm để tương tác"
-            title="Bấm vào Bé Cú nhé!"
-            class="vle-mascot-wrap relative cursor-pointer select-none focus:outline-none"
+            data-mascot-state="peek"
+            aria-label="Bé Cú VLE đồng hành"
+            class="vle-mascot-wrap relative select-none"
           >
             <div class="vle-mascot-bob">
             <svg class="vle-mascot-svg h-[264px] w-[264px] overflow-visible" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -113,12 +110,14 @@
                 <path d="M153 126 Q166 138 179 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
               </g>
 
-              <!-- Playful Peek Eyes (when showing password) -->
+              <!-- One-Eye Open (when password is hidden / default) -->
               <g class="vle-eyes-peek">
                 <path d="M101 126 Q114 138 127 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
-                <circle cx="170" cy="128" r="13.5" fill="#0F172A" />
-                <circle cx="166" cy="123" r="4.8" fill="#FFFFFF" />
-                <circle cx="175" cy="132" r="2" fill="#FFFFFF" opacity="0.85" />
+                <g class="vle-pupils">
+                  <circle cx="166" cy="128" r="14" fill="#0F172A" />
+                  <circle cx="161" cy="123" r="5" fill="#FFFFFF" />
+                  <circle cx="171" cy="132" r="2.2" fill="#FFFFFF" opacity="0.85" />
+                </g>
               </g>
 
               <!-- Tiny Cute Rounded Beak -->
