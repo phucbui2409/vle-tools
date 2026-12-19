@@ -49,7 +49,8 @@ def test_all_pages_include_pb_favicon_and_layout_uses_pb_logo() -> None:
         assert expected_favicon in html, f"Thieu favicon PB trong {page_path}"
 
     login_html = Path("/app/web/login.html").read_text(encoding="utf-8")
-    assert login_html.count(f'src="{LOGO_WEB_PATH}"') == 2, "Can co logo PB cho ca desktop va mobile tren login.html"
+    assert login_html.count(f'src="{LOGO_WEB_PATH}"') == 1, "Can co 1 logo PB thong nhat o the dang nhap tren login.html"
+    assert "Đăng nhập 1 bước" not in login_html, "Da xoa nhan thua tren the dang nhap"
 
     layout_js = Path("/app/web/js/pages/layout.js").read_text(encoding="utf-8")
     assert LOGO_WEB_PATH in layout_js
@@ -115,7 +116,7 @@ def test_pb_logo_renders_cleanly_on_login_and_dashboard_playwright() -> None:
             m_page = ctx_mobile.new_page()
             m_page.on("pageerror", lambda err: page_errors.append(str(err)))
             m_page.goto("https://caddy/login.html", wait_until="networkidle", timeout=15000)
-            mobile_logo = m_page.locator(f'img[src="{LOGO_WEB_PATH}"]').nth(1)
+            mobile_logo = m_page.locator(f'img[src="{LOGO_WEB_PATH}"]').first
             assert mobile_logo.is_visible()
             mobile_loaded = mobile_logo.evaluate("el => el.complete && el.naturalWidth > 0")
             assert mobile_loaded, "Logo PB tren login.html mobile chua tai thanh cong"
