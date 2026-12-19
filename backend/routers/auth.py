@@ -294,7 +294,7 @@ def vle_direct_login(payload: VleLoginRequest, db: Session = Depends(get_db)) ->
     # 2) Xac thuc truc tiep voi vle.hcmue.edu.vn va lay cookie phien (Zero-Plaintext)
     try:
         storage_state, mycourses_html, display_name = ephemeral_http_login(
-            raw_ident, payload.mat_khau
+            raw_ident, payload.mat_khau, fetch_courses=payload.auto_sync_courses
         )
     except ValueError as exc:
         raise HTTPException(

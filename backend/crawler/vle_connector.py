@@ -257,6 +257,7 @@ def ephemeral_http_login(
     username: str,
     password: str,
     *,
+    fetch_courses: bool = True,
     timeout: float = 20.0,
     transport: httpx.BaseTransport | None = None,
 ) -> tuple[dict[str, Any], str, str | None]:
@@ -319,8 +320,25 @@ def ephemeral_http_login(
             validate_vle_url(str(r_post.url))
 
             # Kiem tra neu van bi giu o trang /login -> sai tai khoan hoac mat khau
-            if "/login" in urlsplit(str(r_post.url)).path.lower():
+            post_path = urlsplit(str(r_post.url)).path.lower()
+            if "/login" in post_path:
                 raise ValueError("Tài khoản hoặc mật khẩu VLE HCMUE không chính xác.")
+
+            storage_state = _cookies_jar_to_storage_state(client.cookies)
+            if not storage_state.get("cookies"):
+                raise ValueError("Không nhận được cookie phiên hợp lệ từ vle.hcmue.edu.vn.")
+
+            # Neu khong can dong bo My Courses ngay khi dang nhap -> tra ve luon, bo request thu 3
+            if not fetch_courses:
+                display_name = extract_profile_name_from_vle_html(r_post.text)
+                return storage_state, "", display_name
+
+            # Tan dung response redirect neu da nam o trang My Courses
+            my_courses_path = urlsplit(my_courses_url).path.rstrip("/").lower()
+            if r_post.status_code == 200 and post_path.rstrip("/") == my_courses_path:
+                mycourses_html = r_post.text
+                display_name = extract_profile_name_from_vle_html(mycourses_html)
+                return storage_state, mycourses_html, display_name
 
             # Buoc 3: Xac minh truy cap trang My Courses & lay HTML dong bo khoa hoc
             r_courses = client.get(my_courses_url)
