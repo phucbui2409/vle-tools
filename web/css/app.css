@@ -602,12 +602,12 @@ textarea.vle-input:focus,
   opacity: 0;
 }
 
-#vle-mascot[data-mascot-state="peek"] .vle-eyes-peek {
-  opacity: 1;
+.vle-pupils {
+  transition: transform 0.08s ease-out;
 }
 
-#vle-mascot[data-mascot-state="peek"] .vle-mascot-svg {
-  transform: rotate(4deg);
+#vle-mascot[data-mascot-state="peek"] .vle-eyes-peek {
+  opacity: 1;
 }
 
 #vle-mascot[data-mascot-state="loading"] .vle-mascot-wing {
@@ -622,10 +622,6 @@ textarea.vle-input:focus,
 #vle-mascot[data-mascot-state="happy"] .vle-eyes-blink {
   animation: none;
   opacity: 1;
-}
-
-#vle-mascot.is-hopping .vle-mascot-svg {
-  animation: vleMascotHop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
