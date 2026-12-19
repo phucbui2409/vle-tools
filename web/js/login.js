@@ -11,19 +11,9 @@ const loginForm = document.getElementById("login-form");
 const alertBox = document.getElementById("auth-alert");
 const capsHint = document.getElementById("caps-warning");
 const mascotEl = document.getElementById("vle-mascot");
-const mascotBubble = document.getElementById("mascot-bubble");
 
-const MASCOT_IDLE_MSG = "Chào bạn! Cùng ôn thi nhé ✨";
-const MASCOT_CHEER_MSGS = [
-  "Chúc bạn ôn thi điểm cao nhé! ✨",
-  "Sẵn sàng quét bài giảng VLE rồi! 📘",
-  "Cố lên nha sinh viên HCMUE! 💙",
-];
-let mascotCheerIdx = 0;
-
-function setMascotState(state, message) {
+function setMascotState(state) {
   if (mascotEl) mascotEl.setAttribute("data-mascot-state", state);
-  if (mascotBubble && message) mascotBubble.textContent = message;
 }
 
 function triggerMascotHop() {
@@ -31,13 +21,11 @@ function triggerMascotHop() {
   mascotEl.classList.remove("is-hopping");
   void mascotEl.offsetWidth;
   mascotEl.classList.add("is-hopping");
-  const msg = MASCOT_CHEER_MSGS[mascotCheerIdx % MASCOT_CHEER_MSGS.length];
-  mascotCheerIdx += 1;
-  setMascotState("happy", msg);
+  setMascotState("happy");
   window.setTimeout(() => {
     mascotEl.classList.remove("is-hopping");
     if (mascotEl.getAttribute("data-mascot-state") === "happy") {
-      setMascotState("idle", MASCOT_IDLE_MSG);
+      setMascotState("idle");
     }
   }, 1100);
 }
@@ -47,22 +35,18 @@ function bindMascotInteractions() {
   const passInp = document.getElementById("login-password");
 
   userInp?.addEventListener("focus", () => {
-    setMascotState("focus", "Nhập tài khoản VLE để bắt đầu nhé!");
+    setMascotState("focus");
   });
 
   passInp?.addEventListener("focus", () => {
-    if (passInp.type === "text") {
-      setMascotState("peek", "Nhớ kiểm tra kỹ mật khẩu nhé 👀");
-    } else {
-      setMascotState("shy", "Yên tâm, mình không nhìn mật khẩu đâu 🙈");
-    }
+    setMascotState(passInp.type === "text" ? "peek" : "shy");
   });
 
   const resetIfBlurred = () => {
     window.setTimeout(() => {
       const active = document.activeElement;
       if (active !== userInp && active !== passInp && !active?.hasAttribute?.("data-toggle-password")) {
-        setMascotState("idle", MASCOT_IDLE_MSG);
+        setMascotState("idle");
       }
     }, 60);
   };
@@ -116,11 +100,7 @@ function bindPasswordToggles() {
       input.type = showing ? "password" : "text";
       btn.textContent = showing ? "Hiện" : "Ẩn";
       if (targetId === "login-password") {
-        if (showing) {
-          setMascotState("shy", "Yên tâm, mình không nhìn mật khẩu đâu 🙈");
-        } else {
-          setMascotState("peek", "Nhớ kiểm tra kỹ mật khẩu nhé 👀");
-        }
+        setMascotState(showing ? "shy" : "peek");
       }
     });
   });
@@ -160,7 +140,7 @@ async function init() {
     submitBtn.disabled = true;
     const origText = submitBtn.textContent;
     submitBtn.textContent = "Đang xác thực & liên kết VLE...";
-    setMascotState("loading", "Đang kết nối tới VLE HCMUE...");
+    setMascotState("loading");
     showAlert("Đang kết nối bảo mật tới vle.hcmue.edu.vn...", "info");
 
     try {
@@ -178,7 +158,7 @@ async function init() {
       window.location.replace(res.user?.vai_tro === "admin" ? "/admin.html" : "/index.html");
     } catch (err) {
       passwordInput.value = "";
-      setMascotState("idle", "Thử kiểm tra lại tài khoản nhé!");
+      setMascotState("idle");
       showAlert(err.message || "Đăng nhập VLE thất bại.");
     } finally {
       submitBtn.disabled = false;

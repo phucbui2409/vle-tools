@@ -36,14 +36,6 @@
 
       <!-- Center Cute Character Stage -->
       <div class="relative z-10 flex flex-1 flex-col items-center justify-center">
-        <!-- Cute Speech Bubble -->
-        <div
-          id="mascot-bubble"
-          class="vle-mascot-bubble mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#bfdbfe] bg-white px-[16px] py-[8px] text-[13px] font-semibold text-[#1d4ed8] shadow-[0_6px_20px_-6px_rgba(37,99,235,0.22)]"
-        >
-          Chào bạn! Cùng ôn thi nhé ✨
-        </div>
-
         <!-- Character + Floating Sparkles Wrapper -->
         <div class="relative flex h-[286px] w-[340px] items-center justify-center">
           <!-- Twinkling Sparkles -->
@@ -160,13 +152,10 @@
       </div>
 
       <!-- Minimal Friendly Caption -->
-      <div class="relative z-10 space-y-[6px] text-center">
+      <div class="relative z-10 text-center">
         <h2 class="text-[22px] font-bold leading-[30px] tracking-[-0.3px] text-[#0f172a]">
           Biến khóa học VLE thành tài liệu ôn thi
         </h2>
-        <p class="mx-auto max-w-[440px] text-[14px] leading-[22px] text-[#475569]">
-          Quét bài giảng vle.hcmue.edu.vn và xuất 1 tệp Markdown gọn sạch chỉ trong vài phút.
-        </p>
       </div>
     </section>
 
@@ -187,11 +176,8 @@
         </span>
       </div>
 
-      <div class="mt-[18px] space-y-[4px]">
+      <div class="mt-[18px]">
         <h1 class="vle-page-title">Chào mừng trở lại</h1>
-        <p class="text-[14px] leading-[22px] text-[#475569]">
-          Đăng nhập trực tiếp bằng tài khoản <strong>vle.hcmue.edu.vn</strong> — tự động liên kết phiên và đồng bộ khóa học.
-        </p>
       </div>
 
       <div id="auth-alert" class="mt-4 hidden rounded-[8px] border px-3.5 py-2.5 text-[13px] font-medium" role="alert"></div>
@@ -203,7 +189,7 @@
       <form id="login-form" class="mt-[22px] space-y-[16px]">
         <div class="space-y-[6px]">
           <label for="login-username" class="block text-[12px] font-semibold leading-[16px] text-[#0f172a]">
-            Tài khoản VLE (MSSV hoặc Email HCMUE)
+            Tài khoản VLE
           </label>
           <input
             id="login-username"
@@ -252,22 +238,8 @@
           Đăng nhập &amp; Liên kết VLE
         </button>
       </form>
-
-      <!-- Security Note (Figma 22:633) -->
-      <div class="mt-[22px] flex items-start gap-[10px] rounded-[8px] border border-[#e2e8f0] bg-[#f1f5f9] px-[14px] py-[12px]">
-        <img src="/assets/figma/icon-info.svg" alt="" width="16" height="16" class="mt-0.5 h-[16px] w-[16px] shrink-0" />
-        <p class="text-[12px] leading-[18px] text-[#475569]">
-          <strong>Bảo mật Zero-Plaintext:</strong> Mật khẩu VLE chỉ dùng 1 lần trên RAM để xác thực với
-          <code class="text-[11px] text-[#1d4ed8]">vle.hcmue.edu.vn</code> rồi xóa sạch ngay; phiên mã hóa AES-256 tự hủy sau 30 phút.
-        </p>
-      </div>
     </section>
   </main>
-
-  <!-- Footer (Figma 22:488) -->
-  <footer class="relative z-10 mt-7 text-center text-[12px] leading-[18px] text-[#475569]">
-    VLE-Tool · Hỗ trợ ôn tập khóa học Trường ĐH Sư phạm TP.HCM (vle.hcmue.edu.vn)
-  </footer>
 
   <script type="module" src="/js/login.js"></script>
 </body>
