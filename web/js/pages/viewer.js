@@ -1,5 +1,5 @@
 /**
- * Markdown Viewer Page Controller (Day 38 - Part 1: XSS-Safe Preview, Auth Infographic Images, KaTeX, Mermaid & Highlight.js).
+ * Markdown Viewer Page Controller — aligned with Figma Screen 06.
  * Defense-in-Depth:
  *   1. Marked.js -> DOMPurify strict allowlist (chan <script>, <iframe>, onerror/onload, javascript:, data:image/svg+xml)
  *   2. Offline DOM-safe fallback (100% createElement/textContent) neu CDN khong kha dung
@@ -29,12 +29,12 @@ export function showViewerBanner(message, type = "info") {
   const box = document.getElementById("viewer-banner");
   if (!box) return;
   const styles = {
-    success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    error: "border-red-200 bg-red-50 text-red-800",
-    warning: "border-amber-200 bg-amber-50 text-amber-800",
-    info: "border-blue-200 bg-blue-50 text-blue-800",
+    success: "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]",
+    error: "border-[#fecaca] bg-[#fef2f2] text-[#dc2626]",
+    warning: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+    info: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
   };
-  box.className = `rounded-xl border px-4 py-3 text-sm font-medium ${styles[type] || styles.info}`;
+  box.className = `rounded-[12px] border px-4 py-3 text-[14px] font-medium ${styles[type] || styles.info}`;
   box.textContent = message;
   box.classList.remove("hidden");
 }
@@ -77,7 +77,6 @@ function isSafeLinkHref(href) {
 }
 
 function renderSafeFallbackDom(markdownBody, container) {
-  /** Fallback 100% DOM-safe (khong dung innerHTML) khi CDN Marked/DOMPurify khong tai duoc. */
   container.textContent = "";
   const lines = markdownBody.replace(/\r\n/g, "\n").split("\n");
   let i = 0;
@@ -90,7 +89,6 @@ function renderSafeFallbackDom(markdownBody, container) {
       continue;
     }
 
-    // Fenced code / Mermaid block
     if (trimmed.startsWith("```")) {
       const lang = trimmed.slice(3).trim();
       const buf = [];
@@ -109,7 +107,6 @@ function renderSafeFallbackDom(markdownBody, container) {
       continue;
     }
 
-    // Heading
     const hm = /^(#{1,6})\s+(.+)$/.exec(trimmed);
     if (hm) {
       const h = document.createElement(`h${hm[1].length}`);
@@ -119,7 +116,6 @@ function renderSafeFallbackDom(markdownBody, container) {
       continue;
     }
 
-    // Image line ![alt](src)
     const im = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
     if (im && isSafeImageSrc(im[2])) {
       const img = document.createElement("img");
@@ -130,7 +126,6 @@ function renderSafeFallbackDom(markdownBody, container) {
       continue;
     }
 
-    // Checklist / Bullet list
     if (/^[-*]\s+/.test(trimmed)) {
       const ul = document.createElement("ul");
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
@@ -142,7 +137,6 @@ function renderSafeFallbackDom(markdownBody, container) {
           cb.type = "checkbox";
           cb.disabled = true;
           cb.checked = cbMatch[1].toLowerCase() === "x";
-          cb.className = "mr-2 align-middle";
           li.append(cb, document.createTextNode(cbMatch[2]));
         } else {
           li.textContent = itemText;
@@ -154,7 +148,6 @@ function renderSafeFallbackDom(markdownBody, container) {
       continue;
     }
 
-    // Default safe paragraph
     const p = document.createElement("p");
     p.textContent = trimmed;
     container.appendChild(p);
@@ -163,7 +156,6 @@ function renderSafeFallbackDom(markdownBody, container) {
 }
 
 function enforceStrictDomSanitization(container) {
-  /** Lop bao ve thu hai sau DOMPurify: loai bo moi the/thuoc tinh nguy hiem & chan javascript:/SVG URI. */
   const forbiddenTags = container.querySelectorAll("script, iframe, object, embed, style, svg[onload]");
   for (const node of forbiddenTags) node.remove();
 
@@ -183,6 +175,11 @@ function enforceStrictDomSanitization(container) {
         node.setAttribute("rel", "noopener noreferrer");
       }
     }
+    if (node.tagName === "INPUT") {
+      node.setAttribute("type", "checkbox");
+      node.setAttribute("disabled", "disabled");
+      node.className = "vle-md-checkbox";
+    }
     if (node.tagName === "IMG") {
       const src = node.getAttribute("src") || "";
       if (!isSafeImageSrc(src)) {
@@ -193,7 +190,6 @@ function enforceStrictDomSanitization(container) {
 }
 
 async function hydrateAuthenticatedAssets(container) {
-  /** Tai anh Infographic qua /api/v1/assets/{id} kem Authorization: Bearer JWT va chuyen sang ObjectURL. */
   revokeBlobUrls();
   const token = getAccessToken();
   const imgs = Array.from(container.querySelectorAll("img"));
@@ -227,7 +223,7 @@ function buildQuickToc(container) {
 
   const headings = Array.from(container.querySelectorAll("h2, h3"));
   if (headings.length === 0) {
-    nav.appendChild(el("p", "text-slate-400", "Không có mục lục."));
+    nav.appendChild(el("p", "px-2 py-1 text-[12px] text-[#94a3b8]", "Không có mục lục."));
     return;
   }
 
@@ -236,18 +232,27 @@ function buildQuickToc(container) {
     const isH3 = h.tagName === "H3";
     const link = el(
       "a",
-      `block truncate rounded-md px-2 py-1 text-slate-600 hover:bg-blue-50 hover:text-blue-700 ${
-        isH3 ? "pl-5 text-[11px]" : "font-semibold"
-      }`,
+      `block truncate rounded-[6px] px-[10px] py-[7px] transition ${
+        idx === 0
+          ? "bg-[#eff6ff] font-medium text-[#1d4ed8]"
+          : "text-[#475569] hover:bg-[#f8fafc] hover:text-[#0f172a]"
+      } ${isH3 ? "pl-5 text-[12px]" : "text-[13px]"}`,
       h.textContent || ""
     );
     link.href = `#${h.id}`;
+    link.addEventListener("click", () => {
+      for (const a of nav.querySelectorAll("a")) {
+        a.classList.remove("bg-[#eff6ff]", "text-[#1d4ed8]", "font-medium");
+        a.classList.add("text-[#475569]");
+      }
+      link.classList.remove("text-[#475569]");
+      link.classList.add("bg-[#eff6ff]", "text-[#1d4ed8]", "font-medium");
+    });
     nav.appendChild(link);
   });
 }
 
 async function enhanceMathCodeAndMermaid(container) {
-  // 1) Highlight.js cho code block (tru mermaid)
   if (window.hljs) {
     const codeBlocks = container.querySelectorAll("pre code:not(.language-mermaid)");
     for (const block of codeBlocks) {
@@ -259,7 +264,6 @@ async function enhanceMathCodeAndMermaid(container) {
     }
   }
 
-  // 2) KaTeX cho cong thuc toan $$...$$ va $...$
   if (typeof window.renderMathInElement === "function") {
     try {
       window.renderMathInElement(container, {
@@ -276,7 +280,6 @@ async function enhanceMathCodeAndMermaid(container) {
     }
   }
 
-  // 3) Mermaid diagrams (che do securityLevel: strict)
   const mermaidBlocks = Array.from(container.querySelectorAll("pre code.language-mermaid"));
   if (mermaidBlocks.length > 0 && window.mermaid) {
     try {
@@ -284,6 +287,8 @@ async function enhanceMathCodeAndMermaid(container) {
         startOnLoad: false,
         securityLevel: "strict",
         theme: "default",
+        htmlLabels: false,
+        flowchart: { htmlLabels: false },
       });
       for (let i = 0; i < mermaidBlocks.length; i += 1) {
         const codeEl = mermaidBlocks[i];
@@ -311,7 +316,7 @@ async function enhanceMathCodeAndMermaid(container) {
         pre?.replaceWith(wrap);
       }
     } catch {
-      // Giữ nguyên khối code mermaid nếu lỗi khởi tạo
+      // Giu nguyen khoi code mermaid neu loi khoi tao
     }
   }
 }
@@ -350,36 +355,47 @@ function renderMetadata(doc) {
   const titleEl = document.getElementById("viewer-doc-title");
   const verEl = document.getElementById("viewer-version-badge");
   const metaEl = document.getElementById("viewer-meta-line");
+  const paperHeader = document.getElementById("viewer-paper-header");
+  const paperWords = document.getElementById("viewer-paper-words-pill");
+  const paperCode = document.getElementById("viewer-paper-code");
   const metricsBar = document.getElementById("viewer-metrics-bar");
   const emptyState = document.getElementById("viewer-empty-state");
 
   if (!doc) {
     if (titleEl) titleEl.textContent = "Trình xem tài liệu Markdown";
-    if (metaEl) metaEl.textContent = "Chưa có tài liệu nào được chọn.";
+    if (metaEl) metaEl.textContent = "";
     verEl?.classList.add("hidden");
+    paperHeader?.classList.add("hidden");
     metricsBar?.classList.add("hidden");
     emptyState?.classList.remove("hidden");
     return;
   }
 
   emptyState?.classList.add("hidden");
+  paperHeader?.classList.remove("hidden");
+
   if (titleEl) titleEl.textContent = `${doc.ten_khoa_hoc || doc.ten_file}`;
   if (verEl) {
-    verEl.textContent = `v${doc.phien_ban} · ${doc.ten_file}`;
+    verEl.textContent = `${doc.ten_file} (v${doc.phien_ban})`;
     verEl.classList.remove("hidden");
   }
+  if (paperCode) {
+    paperCode.textContent = `Độ phủ ${Number(doc.do_phu_nguon_phan_tram || 0).toFixed(0)}%`;
+  }
+  if (paperWords) {
+    paperWords.textContent = `${Number(doc.tong_so_tu_md || 0).toLocaleString("vi-VN")} từ · Nén ${(Number(doc.ty_le_nen || 0) * 100).toFixed(1)}%`;
+  }
   if (metaEl) {
-    const dt = doc.created_at ? new Date(doc.created_at).toLocaleString("vi-VN") : "";
-    metaEl.textContent = `Phiên quét #${doc.phien_quet_id}${doc.ma_khoa_hoc ? ` · ${doc.ma_khoa_hoc}` : ""} · Tạo lúc ${dt}`;
+    const dt = doc.created_at ? new Date(doc.created_at).toLocaleDateString("vi-VN") : "";
+    metaEl.textContent = `Cập nhật ${dt} · Nguồn: vle.hcmue.edu.vn`;
   }
 
   if (metricsBar) {
     metricsBar.classList.remove("hidden");
-    metricsBar.classList.add("grid");
-    document.getElementById("metric-words").textContent = `${doc.tong_so_tu_goc} → ${doc.tong_so_tu_md} từ`;
+    document.getElementById("metric-words").textContent = `${doc.tong_so_tu_goc} → ${doc.tong_so_tu_md}`;
     document.getElementById("metric-compression").textContent = `${(Number(doc.ty_le_nen || 0) * 100).toFixed(1)}%`;
     document.getElementById("metric-coverage").textContent = `${Number(doc.do_phu_nguon_phan_tram || 0).toFixed(1)}%`;
-    document.getElementById("metric-sha256").textContent = String(doc.checksum_sha256 || "").slice(0, 16) + "…";
+    document.getElementById("metric-sha256").textContent = String(doc.checksum_sha256 || "").slice(0, 14) + "…";
   }
 }
 
@@ -426,7 +442,7 @@ async function populateDocSelectorAndResolveInitialId() {
       for (const s of completed) {
         const opt = document.createElement("option");
         opt.value = String(s.latest_markdown_id);
-        opt.textContent = `#${s.latest_markdown_id} — ${s.ten_khoa_hoc} (Phiên #${s.id})`;
+        opt.textContent = `#${s.latest_markdown_id} — ${s.ten_khoa_hoc}`;
         selector.appendChild(opt);
       }
 
@@ -455,22 +471,33 @@ function applySplitModeLayout() {
   const toc = document.getElementById("viewer-toc-sidebar");
   const editorPane = document.getElementById("viewer-editor-pane");
   const previewPane = document.getElementById("viewer-preview-pane");
-  const toggleBtn = document.getElementById("btn-toggle-split");
+  const previewBtn = document.getElementById("btn-mode-preview");
+  const editBtn = document.getElementById("btn-toggle-split");
   const saveBtn = document.getElementById("btn-save-markdown");
 
   if (!toc || !editorPane || !previewPane) return;
   if (viewerState.splitMode) {
     toc.classList.add("hidden");
     editorPane.classList.remove("hidden");
-    editorPane.className = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-6";
-    previewPane.className = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-6";
-    if (toggleBtn) toggleBtn.textContent = "Đóng Editor";
+    editorPane.className = "vle-card p-5 lg:col-span-6";
+    previewPane.className = "vle-card px-[24px] py-[28px] sm:px-[36px] lg:col-span-6";
+    if (previewBtn) {
+      previewBtn.className = "rounded-[6px] px-[14px] py-[5px] text-[12px] font-medium text-[#475569] hover:text-[#0f172a]";
+    }
+    if (editBtn) {
+      editBtn.className = "rounded-[6px] bg-white px-[14px] py-[5px] text-[12px] font-semibold text-[#0f172a] shadow-sm";
+    }
     saveBtn?.classList.remove("hidden");
   } else {
     toc.classList.remove("hidden");
     editorPane.classList.add("hidden");
-    previewPane.className = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-9";
-    if (toggleBtn) toggleBtn.textContent = "Split Editor";
+    previewPane.className = "vle-card px-[24px] py-[28px] sm:px-[44px] sm:py-[36px] lg:col-span-9";
+    if (previewBtn) {
+      previewBtn.className = "rounded-[6px] bg-white px-[14px] py-[5px] text-[12px] font-semibold text-[#0f172a] shadow-sm";
+    }
+    if (editBtn) {
+      editBtn.className = "rounded-[6px] px-[14px] py-[5px] text-[12px] font-medium text-[#475569] hover:text-[#0f172a]";
+    }
     if (!viewerState.isDirty) saveBtn?.classList.add("hidden");
   }
 }
@@ -519,6 +546,7 @@ async function triggerAuthenticatedDownload(format) {
 }
 
 function wireEditorAndExportControls() {
+  const previewBtn = document.getElementById("btn-mode-preview");
   const toggleBtn = document.getElementById("btn-toggle-split");
   const saveBtn = document.getElementById("btn-save-markdown");
   const copyBtn = document.getElementById("btn-copy-md");
@@ -526,6 +554,11 @@ function wireEditorAndExportControls() {
   const dlZipBtn = document.getElementById("btn-download-zip");
   const textarea = document.getElementById("markdown-editor-textarea");
   const dirtyBadge = document.getElementById("editor-dirty-badge");
+
+  previewBtn?.addEventListener("click", () => {
+    viewerState.splitMode = false;
+    applySplitModeLayout();
+  });
 
   toggleBtn?.addEventListener("click", () => {
     viewerState.splitMode = !viewerState.splitMode;

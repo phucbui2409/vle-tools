@@ -38,8 +38,8 @@ function switchTab(tabKey) {
   for (const b of btns) {
     const active = b.dataset.adminTab === tabKey;
     b.className = active
-      ? "admin-tab-btn rounded-lg bg-blue-700 px-4 py-2 text-white"
-      : "admin-tab-btn rounded-lg bg-slate-100 px-4 py-2 text-slate-700 hover:bg-slate-200";
+      ? "admin-tab-btn rounded-[8px] bg-[#2563eb] px-4 py-2 text-white"
+      : "admin-tab-btn rounded-[8px] bg-[#f1f5f9] px-4 py-2 text-[#475569] hover:bg-[#e2e8f0]";
   }
   for (const p of panels) {
     if (p.id === `panel-${tabKey}`) p.classList.remove("hidden");

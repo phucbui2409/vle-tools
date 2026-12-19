@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tài liệu đã tạo — VLE-Tool HCMUE</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/logo-pb.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/app.css?v=figma3" />
+</head>
+<body class="min-h-screen bg-[#f8fafc] text-[#0f172a]">
+  <div id="app-header"></div>
+
+  <!-- Screen 07: Tài liệu đã tạo (Figma 7:552) -->
+  <main class="vle-container space-y-[24px] px-4 pb-[48px] pt-[32px] xl:px-0">
+    <div id="docs-banner" class="hidden rounded-[12px] border px-4 py-3 text-[14px] font-medium"></div>
+
+    <!-- Header Row (Figma 7:580) -->
+    <section class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="space-y-[4px]">
+        <h1 class="vle-page-title">Tài liệu đã tạo</h1>
+        <p id="docs-subtitle" class="text-[14px] leading-[22px] text-[#475569]">
+          Đang tải danh sách tệp Markdown đã biên dịch...
+        </p>
+      </div>
+
+      <!-- Search Docs (Figma 7:584) -->
+      <div class="flex h-[40px] w-full items-center gap-[8px] rounded-[8px] border border-[#cbd5e1] bg-white px-[12px] focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/15 sm:w-[280px]">
+        <img src="/assets/figma/icon-search.svg" alt="" width="16" height="16" class="h-[16px] w-[16px] shrink-0" />
+        <input
+          id="docs-search-input"
+          type="search"
+          placeholder="Tìm tên môn hoặc tệp .md..."
+          class="w-full border-0 bg-transparent text-[14px] leading-[22px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none"
+        />
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="docs-empty" class="vle-card hidden p-10 text-center">
+      <p class="text-[15px] font-semibold text-[#0f172a]">Chưa có tệp Markdown nào được tạo.</p>
+      <p class="mt-1.5 text-[14px] text-[#475569]">
+        Hãy vào mục <a href="/index.html" class="font-semibold text-[#2563eb] hover:underline">Khóa học</a> và bấm
+        <strong>Quét &amp; Tóm tắt</strong> để tạo tài liệu ôn tập đầu tiên.
+      </p>
+    </div>
+
+    <!-- Documents List (Figma 7:589 / DocListRow 5:141) -->
+    <section id="docs-list" class="space-y-[12px]" aria-label="Danh sách tài liệu Markdown đã tạo"></section>
+
+    <!-- Resummarize Tip Callout (Figma 7:666) -->
+    <section class="flex items-center gap-[10px] rounded-[10px] border border-[#bfdbfe] bg-[#eff6ff] px-[18px] py-[14px]">
+      <img src="/assets/figma/icon-info.svg" alt="" width="16" height="16" class="h-[16px] w-[16px] shrink-0" />
+      <p class="text-[13px] leading-[20px] text-[#1e3a8a]">
+        <strong>Mẹo:</strong> Mở bất kỳ tài liệu nào và bấm <strong>&ldquo;Tóm tắt lại&rdquo;</strong> để đổi nhanh sang
+        <em>Đề cương ngắn</em> hoặc <em>Bộ câu hỏi Q&amp;A</em> từ dữ liệu đã lưu — không cần quét lại
+        <code class="text-[12px]">vle.hcmue.edu.vn</code>.
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/js/pages/documents.js"></script>
+</body>
+</html>

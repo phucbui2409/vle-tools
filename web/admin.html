@@ -3,109 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cổng Quản trị — VLE-Tool</title>
+  <title>Cổng Quản trị — VLE-Tool HCMUE</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/logo-pb.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/app.css?v=figma3" />
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
+<body class="min-h-screen bg-[#f8fafc] text-[#0f172a]">
   <div id="app-header"></div>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
-    <div id="admin-banner" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+  <main class="vle-container space-y-[24px] px-4 pb-[48px] pt-[32px] xl:px-0">
+    <div id="admin-banner" class="hidden rounded-[12px] border px-4 py-3 text-[14px] font-medium"></div>
 
     <!-- Header & 4 Tabs -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section class="vle-card p-[24px]">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-xl font-bold text-slate-900">Cổng Quản trị Hệ thống (UC12–UC14)</h1>
-          <p class="mt-1 text-sm text-slate-600">
+          <h1 class="vle-page-title">Cổng Quản trị Hệ thống</h1>
+          <p class="mt-1 text-[14px] text-[#475569]">
             Quản lý tài khoản người dùng, tinh chỉnh Rate Limit &amp; AI mặc định, giám sát ARQ Worker và tra cứu nhật ký kiểm toán.
           </p>
         </div>
-        <span class="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">
+        <span class="w-fit rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1 text-[12px] font-semibold text-[#1d4ed8]">
           RBAC: Quản trị viên (admin)
         </span>
       </div>
 
-      <div class="mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3 text-sm font-semibold">
-        <button data-admin-tab="users" type="button" class="admin-tab-btn rounded-lg bg-blue-700 px-4 py-2 text-white">
+      <div class="mt-5 flex flex-wrap gap-2 border-t border-[#e2e8f0] pt-4 text-[13px] font-semibold">
+        <button data-admin-tab="users" type="button" class="admin-tab-btn rounded-[8px] bg-[#2563eb] px-4 py-2 text-white">
           1. Người dùng
         </button>
-        <button data-admin-tab="config" type="button" class="admin-tab-btn rounded-lg bg-slate-100 px-4 py-2 text-slate-700 hover:bg-slate-200">
+        <button data-admin-tab="config" type="button" class="admin-tab-btn rounded-[8px] bg-[#f1f5f9] px-4 py-2 text-[#475569] hover:bg-[#e2e8f0]">
           2. Cấu hình hệ thống
         </button>
-        <button data-admin-tab="queue" type="button" class="admin-tab-btn rounded-lg bg-slate-100 px-4 py-2 text-slate-700 hover:bg-slate-200">
+        <button data-admin-tab="queue" type="button" class="admin-tab-btn rounded-[8px] bg-[#f1f5f9] px-4 py-2 text-[#475569] hover:bg-[#e2e8f0]">
           3. Hàng đợi Worker
         </button>
-        <button data-admin-tab="audit" type="button" class="admin-tab-btn rounded-lg bg-slate-100 px-4 py-2 text-slate-700 hover:bg-slate-200">
+        <button data-admin-tab="audit" type="button" class="admin-tab-btn rounded-[8px] bg-[#f1f5f9] px-4 py-2 text-[#475569] hover:bg-[#e2e8f0]">
           4. Nhật ký Audit
         </button>
       </div>
     </section>
 
     <!-- Tab 1: Users -->
-    <section id="panel-users" class="admin-tab-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section id="panel-users" class="admin-tab-panel vle-card p-[24px]">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-base font-bold text-slate-900">Danh sách tài khoản người dùng</h2>
+        <h2 class="vle-section-heading">Danh sách tài khoản người dùng</h2>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="admin-user-search" type="search" placeholder="Tìm username, họ tên, email..." class="w-60 rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-          <select id="admin-user-role" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+          <input id="admin-user-search" type="search" placeholder="Tìm username, họ tên, email..." class="vle-input h-[38px] w-60" />
+          <select id="admin-user-role" class="h-[38px] rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 text-[13px]">
             <option value="">Mọi vai trò</option>
             <option value="sinh_vien">Sinh viên</option>
             <option value="admin">Quản trị viên</option>
           </select>
-          <button id="btn-refresh-users" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <button id="btn-refresh-users" type="button" class="vle-btn-secondary-sm h-[38px]">
             Làm mới
           </button>
         </div>
       </div>
 
-      <div class="mt-4 overflow-x-auto">
-        <table class="w-full border-collapse text-left text-sm">
+      <div class="mt-4 overflow-x-auto rounded-[10px] border border-[#e2e8f0]">
+        <table class="w-full border-collapse text-left text-[13px]">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-              <th class="px-3 py-2.5">Tài khoản</th>
-              <th class="px-3 py-2.5">Họ tên &amp; Email</th>
-              <th class="px-3 py-2.5">Vai trò</th>
-              <th class="px-3 py-2.5">Khóa học / Quét</th>
-              <th class="px-3 py-2.5">Trạng thái</th>
-              <th class="px-3 py-2.5 text-right">Thao tác</th>
+            <tr class="border-b border-[#e2e8f0] bg-[#f8fafc] text-[12px] font-semibold text-[#475569]">
+              <th class="px-4 py-3">Tài khoản</th>
+              <th class="px-4 py-3">Họ tên &amp; Email</th>
+              <th class="px-4 py-3">Vai trò</th>
+              <th class="px-4 py-3">Khóa học / Quét</th>
+              <th class="px-4 py-3">Trạng thái</th>
+              <th class="px-4 py-3 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="admin-users-tbody" class="divide-y divide-[#e2e8f0] bg-white"></tbody>
         </table>
       </div>
     </section>
 
     <!-- Tab 2: System Config -->
-    <section id="panel-config" class="admin-tab-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-base font-bold text-slate-900">Cấu hình Rate Limit &amp; Động cơ Đa phương thức mặc định</h2>
-      <p class="mt-1 text-xs text-slate-500">Cập nhật cấu hình runtime trên Redis mà không lộ API Key bí mật.</p>
+    <section id="panel-config" class="admin-tab-panel vle-card hidden p-[24px]">
+      <h2 class="vle-section-heading">Cấu hình Rate Limit &amp; Động cơ Đa phương thức mặc định</h2>
+      <p class="mt-1 text-[12px] text-[#475569]">Cập nhật cấu hình runtime trên Redis mà không lộ API Key bí mật.</p>
 
       <form id="form-admin-config" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <label for="cfg-rps" class="block text-xs font-semibold text-slate-700">Rate Limit VLE (req/giây)</label>
-          <input id="cfg-rps" type="number" step="0.1" min="0.2" max="10" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="cfg-rps" class="block text-[12px] font-semibold text-[#0f172a]">Rate Limit VLE (req/giây)</label>
+          <input id="cfg-rps" type="number" step="0.1" min="0.2" max="10" required class="vle-input mt-1.5" />
         </div>
         <div>
-          <label for="cfg-burst" class="block text-xs font-semibold text-slate-700">Token Bucket Burst</label>
-          <input id="cfg-burst" type="number" min="1" max="20" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="cfg-burst" class="block text-[12px] font-semibold text-[#0f172a]">Token Bucket Burst</label>
+          <input id="cfg-burst" type="number" min="1" max="20" required class="vle-input mt-1.5" />
         </div>
         <div>
-          <label for="cfg-ttl" class="block text-xs font-semibold text-slate-700">TTL Phiên VLE (giây)</label>
-          <input id="cfg-ttl" type="number" min="60" max="86400" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="cfg-ttl" class="block text-[12px] font-semibold text-[#0f172a]">TTL Phiên VLE (giây)</label>
+          <input id="cfg-ttl" type="number" min="60" max="86400" required class="vle-input mt-1.5" />
         </div>
         <div>
-          <label for="cfg-max-mb" class="block text-xs font-semibold text-slate-700">Giới hạn tệp tải (MB)</label>
-          <input id="cfg-max-mb" type="number" min="1" max="500" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="cfg-max-mb" class="block text-[12px] font-semibold text-[#0f172a]">Giới hạn tệp tải (MB)</label>
+          <input id="cfg-max-mb" type="number" min="1" max="500" required class="vle-input mt-1.5" />
         </div>
         <div>
-          <label for="cfg-max-vid" class="block text-xs font-semibold text-slate-700">Giới hạn thời lượng Video (phút)</label>
-          <input id="cfg-max-vid" type="number" min="1" max="360" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="cfg-max-vid" class="block text-[12px] font-semibold text-[#0f172a]">Giới hạn thời lượng Video (phút)</label>
+          <input id="cfg-max-vid" type="number" min="1" max="360" required class="vle-input mt-1.5" />
         </div>
         <div>
-          <label for="cfg-llm" class="block text-xs font-semibold text-slate-700">Nhà cung cấp LLM mặc định</label>
-          <select id="cfg-llm" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label for="cfg-llm" class="block text-[12px] font-semibold text-[#0f172a]">Nhà cung cấp LLM mặc định</label>
+          <select id="cfg-llm" class="vle-input mt-1.5">
             <option value="none">none (TextRank Offline)</option>
             <option value="gemini">Google Gemini</option>
             <option value="openai">OpenAI / Tương thích</option>
@@ -113,37 +117,37 @@
           </select>
         </div>
         <div>
-          <label for="cfg-pdf" class="block text-xs font-semibold text-slate-700">Bộ đọc PDF mặc định</label>
-          <select id="cfg-pdf" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label for="cfg-pdf" class="block text-[12px] font-semibold text-[#0f172a]">Bộ đọc PDF mặc định</label>
+          <select id="cfg-pdf" class="vle-input mt-1.5">
             <option value="pymupdf">PyMuPDF + pdfplumber</option>
             <option value="docling">Docling</option>
           </select>
         </div>
         <div>
-          <label for="cfg-embed" class="block text-xs font-semibold text-slate-700">Nhúng Infographic mặc định</label>
-          <select id="cfg-embed" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label for="cfg-embed" class="block text-[12px] font-semibold text-[#0f172a]">Nhúng Infographic mặc định</label>
+          <select id="cfg-embed" class="vle-input mt-1.5">
             <option value="relative_zip">relative_zip (.zip)</option>
             <option value="base64_inline">base64_inline (.md)</option>
           </select>
         </div>
         <div>
-          <label for="cfg-asr" class="block text-xs font-semibold text-slate-700">Động cơ ASR Video/Voice</label>
-          <select id="cfg-asr" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label for="cfg-asr" class="block text-[12px] font-semibold text-[#0f172a]">Động cơ ASR Video/Voice</label>
+          <select id="cfg-asr" class="vle-input mt-1.5">
             <option value="faster_whisper">Faster-Whisper</option>
             <option value="phowhisper">PhoWhisper</option>
             <option value="gemini_native">Gemini Native Multimodal</option>
           </select>
         </div>
         <div>
-          <label for="cfg-ocr" class="block text-xs font-semibold text-slate-700">Động cơ OCR tiếng Việt</label>
-          <select id="cfg-ocr" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+          <label for="cfg-ocr" class="block text-[12px] font-semibold text-[#0f172a]">Động cơ OCR tiếng Việt</label>
+          <select id="cfg-ocr" class="vle-input mt-1.5">
             <option value="paddleocr">PaddleOCR</option>
             <option value="tesseract">Tesseract (vie+eng)</option>
           </select>
         </div>
 
         <div class="flex items-end sm:col-span-2 lg:col-span-2">
-          <button id="btn-save-config" type="submit" class="rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+          <button id="btn-save-config" type="submit" class="vle-btn-primary">
             Lưu cấu hình hệ thống
           </button>
         </div>
@@ -151,10 +155,10 @@
     </section>
 
     <!-- Tab 3: ARQ Worker Queue -->
-    <section id="panel-queue" class="admin-tab-panel hidden space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section id="panel-queue" class="admin-tab-panel vle-card hidden space-y-5 p-[24px]">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">Trạng thái Hàng đợi ARQ Worker &amp; Redis</h2>
-        <button id="btn-refresh-queue" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+        <h2 class="vle-section-heading">Trạng thái Hàng đợi ARQ Worker &amp; Redis</h2>
+        <button id="btn-refresh-queue" type="button" class="vle-btn-secondary-sm h-[36px]">
           Làm mới
         </button>
       </div>
@@ -162,54 +166,54 @@
       <div id="queue-kpi-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
 
       <div>
-        <h3 class="text-sm font-bold text-slate-800">Các phiên quét đang xử lý</h3>
-        <div id="queue-active-list" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+        <h3 class="vle-card-title">Các phiên quét đang xử lý</h3>
+        <div id="queue-active-list" class="mt-3 divide-y divide-[#e2e8f0] text-[14px]"></div>
       </div>
     </section>
 
     <!-- Tab 4: Audit Logs -->
-    <section id="panel-audit" class="admin-tab-panel hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section id="panel-audit" class="admin-tab-panel vle-card hidden p-[24px]">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-base font-bold text-slate-900">Nhật ký Kiểm toán hệ thống (Audit Logs)</h2>
+        <h2 class="vle-section-heading">Nhật ký Kiểm toán hệ thống (Audit Logs)</h2>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="audit-search-q" type="search" placeholder="Tìm theo hành động, tác nhân, mô tả..." class="w-72 rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-          <button id="btn-refresh-audit" type="button" class="rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800">
+          <input id="audit-search-q" type="search" placeholder="Tìm theo hành động, tác nhân, mô tả..." class="vle-input h-[38px] w-72" />
+          <button id="btn-refresh-audit" type="button" class="vle-btn-primary-sm h-[38px] px-4">
             Lọc nhật ký
           </button>
         </div>
       </div>
 
-      <div class="mt-4 overflow-x-auto">
-        <table class="w-full border-collapse text-left text-xs">
+      <div class="mt-4 overflow-x-auto rounded-[10px] border border-[#e2e8f0]">
+        <table class="w-full border-collapse text-left text-[12px]">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
-              <th class="px-3 py-2.5">Thời gian</th>
-              <th class="px-3 py-2.5">Tác nhân</th>
-              <th class="px-3 py-2.5">Hành động</th>
-              <th class="px-3 py-2.5">Đối tượng</th>
-              <th class="px-3 py-2.5">Chi tiết (đã che bí mật)</th>
+            <tr class="border-b border-[#e2e8f0] bg-[#f8fafc] font-semibold text-[#475569]">
+              <th class="px-4 py-3">Thời gian</th>
+              <th class="px-4 py-3">Tác nhân</th>
+              <th class="px-4 py-3">Hành động</th>
+              <th class="px-4 py-3">Đối tượng</th>
+              <th class="px-4 py-3">Chi tiết (đã che bí mật)</th>
             </tr>
           </thead>
-          <tbody id="admin-audit-tbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="admin-audit-tbody" class="divide-y divide-[#e2e8f0] bg-white"></tbody>
         </table>
       </div>
     </section>
   </main>
 
   <!-- Modal Reset Password -->
-  <div id="reset-pw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-      <h3 id="reset-pw-title" class="text-base font-bold text-slate-900">Cấp lại mật khẩu</h3>
-      <form id="form-reset-pw" class="mt-4 space-y-3">
-        <div>
-          <label for="reset-pw-input" class="block text-xs font-semibold text-slate-700">Mật khẩu mới (tối thiểu 8 ký tự)</label>
-          <input id="reset-pw-input" type="password" required minlength="8" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+  <div id="reset-pw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]">
+    <div class="vle-modal-card w-full max-w-md p-[28px]">
+      <h3 id="reset-pw-title" class="vle-section-heading">Cấp lại mật khẩu</h3>
+      <form id="form-reset-pw" class="mt-4 space-y-4">
+        <div class="space-y-1.5">
+          <label for="reset-pw-input" class="block text-[12px] font-semibold text-[#0f172a]">Mật khẩu mới (tối thiểu 8 ký tự)</label>
+          <input id="reset-pw-input" type="password" required minlength="8" autocomplete="new-password" class="vle-input" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button id="btn-cancel-reset-pw" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+          <button id="btn-cancel-reset-pw" type="button" class="vle-btn-secondary">
             Hủy
           </button>
-          <button id="btn-confirm-reset-pw" type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+          <button id="btn-confirm-reset-pw" type="submit" class="vle-btn-primary">
             Xác nhận cấp lại
           </button>
         </div>

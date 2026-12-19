@@ -3,81 +3,84 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lịch sử quét &amp; Thống kê — VLE-Tool</title>
+  <title>Thống kê &amp; Lịch sử quét — VLE-Tool HCMUE</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/logo-pb.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/app.css?v=figma3" />
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
+<body class="min-h-screen bg-[#f8fafc] text-[#0f172a]">
   <div id="app-header"></div>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
-    <div id="stats-banner" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+  <main class="vle-container space-y-[24px] px-4 pb-[48px] pt-[32px] xl:px-0">
+    <div id="stats-banner" class="hidden rounded-[12px] border px-4 py-3 text-[14px] font-medium"></div>
 
-    <!-- Header & KPI Strip -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Lịch sử quét &amp; Phân tích học liệu (UC11)</h1>
-          <p id="stats-selected-label" class="mt-1 text-sm text-slate-600">
-            Chọn một phiên quét bên dưới để xem biểu đồ phân bố học liệu, bộ lọc 3 nhóm và tỷ lệ nén.
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <label for="stats-status-filter" class="text-xs font-semibold text-slate-600">Lọc trạng thái:</label>
-          <select id="stats-status-filter" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
-            <option value="">Tất cả trạng thái</option>
-            <option value="hoan_tat">Hoàn tất</option>
-            <option value="dang_quet">Đang quét</option>
-            <option value="dang_trich_xuat">Đang trích xuất</option>
-            <option value="dang_tom_tat">Đang tóm tắt</option>
-            <option value="da_huy">Đã hủy</option>
-            <option value="that_bai">Thất bại</option>
-          </select>
-        </div>
+    <!-- Header & Status Filter -->
+    <section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-[4px]">
+        <h1 class="vle-page-title">Thống kê &amp; Phân tích học liệu</h1>
+        <p id="stats-selected-label" class="text-[14px] leading-[22px] text-[#475569]">
+          Chọn một phiên quét bên dưới để xem biểu đồ phân bố học liệu, bộ lọc 3 nhóm và tỷ lệ nén.
+        </p>
       </div>
+      <div class="flex items-center gap-2">
+        <label for="stats-status-filter" class="text-[12px] font-semibold text-[#475569]">Lọc trạng thái:</label>
+        <select id="stats-status-filter" class="h-[40px] rounded-[8px] border border-[#cbd5e1] bg-white px-3 text-[14px] text-[#0f172a] focus:border-[#2563eb] focus:outline-none">
+          <option value="">Tất cả trạng thái</option>
+          <option value="hoan_tat">Hoàn tất</option>
+          <option value="dang_quet">Đang quét</option>
+          <option value="dang_trich_xuat">Đang trích xuất</option>
+          <option value="dang_tom_tat">Đang tóm tắt</option>
+          <option value="da_huy">Đã hủy</option>
+          <option value="that_bai">Thất bại</option>
+        </select>
+      </div>
+    </section>
 
-      <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <div class="text-xs text-slate-500">Tổng số phiên quét</div>
-          <div id="kpi-total-scans" class="mt-1 font-mono text-2xl font-extrabold text-slate-900">0</div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <div class="text-xs text-slate-500">Tài nguyên phiên đang xem</div>
-          <div id="kpi-total-resources" class="mt-1 font-mono text-2xl font-extrabold text-blue-700">0</div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <div class="text-xs text-slate-500">Tỷ lệ nén văn bản</div>
-          <div id="kpi-compression" class="mt-1 font-mono text-2xl font-extrabold text-indigo-700">—</div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <div class="text-xs text-slate-500">Độ phủ học liệu hiệu dụng</div>
-          <div id="kpi-coverage" class="mt-1 font-mono text-2xl font-extrabold text-emerald-700">—</div>
-        </div>
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 gap-[16px] sm:grid-cols-4">
+      <div class="vle-card p-[20px]">
+        <div class="text-[12px] font-medium text-[#475569]">Tổng số phiên quét</div>
+        <div id="kpi-total-scans" class="mt-1.5 font-mono text-[24px] font-bold text-[#0f172a]">0</div>
+      </div>
+      <div class="vle-card p-[20px]">
+        <div class="text-[12px] font-medium text-[#475569]">Tài nguyên phiên đang xem</div>
+        <div id="kpi-total-resources" class="mt-1.5 font-mono text-[24px] font-bold text-[#2563eb]">0</div>
+      </div>
+      <div class="vle-card p-[20px]">
+        <div class="text-[12px] font-medium text-[#475569]">Tỷ lệ nén văn bản</div>
+        <div id="kpi-compression" class="mt-1.5 font-mono text-[24px] font-bold text-[#1d4ed8]">—</div>
+      </div>
+      <div class="vle-card p-[20px]">
+        <div class="text-[12px] font-medium text-[#475569]">Độ phủ học liệu hiệu dụng</div>
+        <div id="kpi-coverage" class="mt-1.5 font-mono text-[24px] font-bold text-[#059669]">—</div>
       </div>
     </section>
 
     <!-- 3 Charts Grid -->
-    <section class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-900">Phân bố loại học liệu</h2>
-        <p class="text-xs text-slate-500">PDF, Video, Voice, Infographic, SCORM, Office, HTML...</p>
+    <section class="grid grid-cols-1 gap-[20px] lg:grid-cols-3">
+      <div class="vle-card p-[20px]">
+        <h2 class="vle-card-title">Phân bố loại học liệu</h2>
+        <p class="mt-0.5 text-[12px] text-[#475569]">PDF, Video, Voice, Infographic, SCORM, Office, HTML...</p>
         <div class="relative mt-4 h-64">
           <canvas id="chart-resource-types"></canvas>
         </div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-900">Tỷ lệ bộ lọc 3 nhóm hành động</h2>
-        <p class="text-xs text-slate-500">Tóm tắt vs. Đánh dấu bài thi/nộp bài vs. Bỏ qua</p>
+      <div class="vle-card p-[20px]">
+        <h2 class="vle-card-title">Tỷ lệ bộ lọc 3 nhóm hành động</h2>
+        <p class="mt-0.5 text-[12px] text-[#475569]">Tóm tắt vs. Đánh dấu bài thi/nộp bài vs. Bỏ qua</p>
         <div class="relative mt-4 h-64">
           <canvas id="chart-action-groups"></canvas>
         </div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-900">Khối lượng văn bản &amp; Tỷ lệ nén</h2>
-        <p class="text-xs text-slate-500">So sánh tổng số từ gốc và số từ bản Markdown</p>
+      <div class="vle-card p-[20px]">
+        <h2 class="vle-card-title">Khối lượng văn bản &amp; Tỷ lệ nén</h2>
+        <p class="mt-0.5 text-[12px] text-[#475569]">So sánh tổng số từ gốc và số từ bản Markdown</p>
         <div class="relative mt-4 h-64">
           <canvas id="chart-compression"></canvas>
         </div>
@@ -85,25 +88,25 @@
     </section>
 
     <!-- Scan History Table -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">Bảng lịch sử phiên quét</h2>
-        <span id="stats-table-count" class="text-xs text-slate-500">0 phiên</span>
+    <section class="vle-card p-[24px]">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="vle-section-heading">Bảng lịch sử phiên quét</h2>
+        <span id="stats-table-count" class="text-[12px] font-medium text-[#475569]">0 phiên</span>
       </div>
 
-      <div class="mt-4 overflow-x-auto">
-        <table class="w-full border-collapse text-left text-sm">
+      <div class="mt-4 overflow-x-auto rounded-[10px] border border-[#e2e8f0]">
+        <table class="w-full border-collapse text-left text-[13px]">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-              <th class="px-3 py-2.5">Phiên</th>
-              <th class="px-3 py-2.5">Khóa học</th>
-              <th class="px-3 py-2.5">Chế độ</th>
-              <th class="px-3 py-2.5">Trạng thái</th>
-              <th class="px-3 py-2.5">Thời gian</th>
-              <th class="px-3 py-2.5 text-right">Hành động</th>
+            <tr class="border-b border-[#e2e8f0] bg-[#f8fafc] text-[12px] font-semibold text-[#475569]">
+              <th class="px-4 py-3">Phiên</th>
+              <th class="px-4 py-3">Khóa học</th>
+              <th class="px-4 py-3">Chế độ</th>
+              <th class="px-4 py-3">Trạng thái</th>
+              <th class="px-4 py-3">Thời gian</th>
+              <th class="px-4 py-3 text-right">Hành động</th>
             </tr>
           </thead>
-          <tbody id="scans-history-tbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="scans-history-tbody" class="divide-y divide-[#e2e8f0] bg-white"></tbody>
         </table>
       </div>
     </section>

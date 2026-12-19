@@ -3,240 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng điều khiển — VLE-Tool</title>
+  <title>Khóa học của tôi — VLE-Tool HCMUE</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/logo-pb.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/app.css?v=figma3" />
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
+<body class="min-h-screen bg-[#f8fafc] text-[#0f172a]">
   <div id="app-header"></div>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
+  <main class="vle-container space-y-[24px] px-4 pb-[48px] pt-[32px] xl:px-0">
     <!-- Toast / Alert Banner -->
-    <div id="dashboard-banner" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+    <div id="dashboard-banner" class="hidden rounded-[12px] border px-4 py-3 text-[14px] font-medium"></div>
 
-    <!-- Hero & VLE Connection Bar -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h1 class="text-xl font-bold text-slate-900">Quét &amp; Tóm tắt Khóa học VLE HCMUE</h1>
-          <p class="mt-1 text-sm text-slate-600">
-            Kết nối an toàn tới <code>vle.hcmue.edu.vn</code> (cookie mã hóa AES-256 trên RAM, tự hủy sau 30 phút) để đồng bộ
-            <strong>My Courses</strong> và xuất tài liệu Markdown ôn tập chi tiết.
-          </p>
-        </div>
+    <!-- Screen 05: Active SSE Realtime Progress Card (Figma 7:385) -->
+    <section id="active-scan-section" class="hidden"></section>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div id="vle-status-pill" class="vle-badge-disconnected inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold">
-            <span id="vle-status-dot" class="h-2 w-2 rounded-full bg-orange-500"></span>
-            <span id="vle-status-text">Chưa kết nối VLE</span>
-            <span id="vle-ttl-timer" class="hidden font-mono text-[11px]"></span>
-          </div>
-
-          <button id="btn-open-vle-modal" type="button" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800">
-            Kết nối VLE
-          </button>
-
-          <button id="btn-disconnect-vle" type="button" class="hidden rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
-            Ngắt kết nối
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Active SSE Progress Tracker Mount (Day 37) -->
-    <section id="active-scan-section" class="hidden rounded-2xl border border-blue-200 bg-white p-5 shadow-sm"></section>
-
-    <!-- My Courses Section -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Danh sách khóa học (My Courses)</h2>
-          <p id="courses-subtitle" class="text-xs text-slate-500">Đang tải danh sách khóa học...</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <input
-            id="course-search-input"
-            type="search"
-            placeholder="Tìm theo tên, mã học phần, giảng viên..."
-            class="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
-          />
-          <button id="btn-sync-courses" type="button" class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50">
-            <span>Đồng bộ My Courses</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="courses-empty" class="mt-6 hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
-        <p class="text-sm font-medium text-slate-700">Chưa có khóa học nào được đồng bộ.</p>
-        <p class="mt-1 text-xs text-slate-500">
-          Hãy bấm <strong>Kết nối VLE</strong>, sau đó bấm <strong>Đồng bộ My Courses</strong> để tải danh sách khóa học từ <code>vle.hcmue.edu.vn</code>.
+    <!-- Screen 02: Page Header (Figma 6:123) -->
+    <section class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="space-y-[4px]">
+        <h1 class="vle-page-title">Khóa học của tôi</h1>
+        <p id="courses-subtitle" class="text-[14px] leading-[22px] text-[#475569]">
+          Đang tải danh sách học phần từ vle.hcmue.edu.vn...
         </p>
       </div>
 
-      <div id="courses-grid" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+      <div class="flex flex-wrap items-center gap-[12px]">
+        <div class="flex h-[40px] w-full items-center gap-[8px] rounded-[8px] border border-[#cbd5e1] bg-white px-[12px] focus-within:border-[#2563eb] focus-within:ring-2 focus-within:ring-[#2563eb]/15 sm:w-[270px]">
+          <img src="/assets/figma/icon-search.svg" alt="" width="16" height="16" class="h-[16px] w-[16px] shrink-0" />
+          <input
+            id="course-search-input"
+            type="search"
+            placeholder="Tìm tên môn, mã học phần..."
+            class="w-full border-0 bg-transparent text-[14px] leading-[22px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none"
+          />
+        </div>
+
+        <button id="btn-sync-courses" type="button" class="vle-btn-primary h-[40px] shrink-0">
+          Đồng bộ từ VLE
+        </button>
+      </div>
     </section>
 
-    <!-- Recent Scans Quick List -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">Phiên quét gần đây</h2>
-        <a href="/stats.html" class="text-xs font-semibold text-blue-700 hover:underline">Xem toàn bộ lịch sử &amp; thống kê &rarr;</a>
+    <!-- Empty State -->
+    <div id="courses-empty" class="vle-card hidden p-10 text-center">
+      <p class="text-[15px] font-semibold text-[#0f172a]">Chưa có khóa học nào được đồng bộ.</p>
+      <p class="mt-1.5 text-[14px] text-[#475569]">
+        Hãy kiểm tra trạng thái kết nối VLE ở góc trên bên phải, sau đó bấm <strong>Đồng bộ từ VLE</strong> để tải danh sách học phần từ
+        <code class="text-[13px] text-[#2563eb]">vle.hcmue.edu.vn</code>.
+      </p>
+    </div>
+
+    <!-- Courses 3-Column Grid (Figma 6:135 / CourseCard 5:119) -->
+    <div id="courses-grid" class="grid grid-cols-1 gap-[24px] md:grid-cols-2 lg:grid-cols-3"></div>
+
+    <!-- Recent Scans Quick List (Compact Figma Card) -->
+    <section id="recent-scans-card" class="vle-card p-[24px]">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="vle-section-heading">Phiên quét gần đây</h2>
+          <p class="mt-0.5 text-[12px] text-[#475569]">Theo dõi nhanh các bản tóm tắt vừa xử lý</p>
+        </div>
+        <a href="/documents.html" class="text-[13px] font-semibold text-[#2563eb] hover:underline">
+          Xem tất cả tài liệu đã tạo &rarr;
+        </a>
       </div>
-      <div id="recent-scans-list" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+      <div id="recent-scans-list" class="mt-4 divide-y divide-[#e2e8f0] text-[14px]"></div>
     </section>
   </main>
 
-  <!-- Modal: Connect / Reconnect VLE HCMUE (Direct VLE Account Only) -->
-  <div id="vle-connect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+  <!-- Screen 03: Modal Connect / Reconnect VLE HCMUE (Figma 6:387 — Direct VLE Account Only, No Cookie Tab) -->
+  <div id="vle-connect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]">
+    <div class="vle-modal-card w-full max-w-[520px] p-[28px]">
+      <!-- Modal Header (6:388) -->
       <div class="flex items-start justify-between gap-4">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">Kết nối lại phiên VLE HCMUE</h3>
-          <p class="mt-0.5 text-xs text-slate-500">
-            Đăng nhập trực tiếp bằng tài khoản <code>vle.hcmue.edu.vn</code> (phiên mã hóa AES-256 trên RAM Redis 30 phút).
-          </p>
+        <div class="flex items-center gap-[12px]">
+          <div class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
+            <img src="/assets/figma/icon-shield-check.svg" alt="" width="20" height="20" class="h-[20px] w-[20px]" />
+          </div>
+          <div>
+            <h3 class="vle-section-heading">Kết nối phiên VLE HCMUE</h3>
+            <p class="mt-0.5 text-[12px] leading-[18px] text-[#475569]">
+              Cho phép đồng bộ khóa học từ vle.hcmue.edu.vn
+            </p>
+          </div>
         </div>
-        <button id="btn-close-vle-modal" type="button" class="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">&times;</button>
+        <button
+          id="btn-close-vle-modal"
+          type="button"
+          aria-label="Đóng"
+          class="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[8px] bg-[#f1f5f9] hover:bg-[#e2e8f0]"
+        >
+          <img src="/assets/figma/icon-x.svg" alt="" width="16" height="16" class="h-[16px] w-[16px]" />
+        </button>
       </div>
 
-      <div id="vle-modal-error" class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"></div>
+      <div id="vle-modal-error" class="mt-4 hidden rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-[12px] font-medium text-[#dc2626]"></div>
 
-      <form id="form-vle-ephemeral" class="mt-4 space-y-3">
-        <div class="rounded-lg border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-900">
-          <strong>Zero-Plaintext:</strong> Mật khẩu VLE chỉ dùng 1 lần trong RAM để làm mới phiên truy cập <code>vle.hcmue.edu.vn</code> rồi xóa sạch ngay lập tức, không bao giờ lưu vào CSDL hay nhật ký.
+      <!-- Direct VLE Login Form (No Cookie Tab) -->
+      <form id="form-vle-ephemeral" class="mt-[20px] space-y-[16px]">
+        <div class="space-y-[6px]">
+          <label for="vle-username-input" class="block text-[12px] font-semibold leading-[16px] text-[#0f172a]">
+            Tài khoản VLE (MSSV hoặc Email HCMUE)
+          </label>
+          <input
+            id="vle-username-input"
+            type="text"
+            required
+            autocomplete="off"
+            placeholder="VD: 4801104001 hoặc email@student.hcmue.edu.vn"
+            class="vle-input"
+          />
         </div>
-        <div>
-          <label for="vle-username-input" class="block text-sm font-medium text-slate-700">Tài khoản VLE (MSSV / Email)</label>
-          <input id="vle-username-input" type="text" required autocomplete="off" placeholder="VD: 4801104001 hoặc email@student.hcmue.edu.vn" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none" />
+
+        <div class="space-y-[6px]">
+          <label for="vle-password-input" class="block text-[12px] font-semibold leading-[16px] text-[#0f172a]">
+            Mật khẩu VLE
+          </label>
+          <input
+            id="vle-password-input"
+            type="password"
+            required
+            autocomplete="off"
+            placeholder="••••••••••••"
+            class="vle-input"
+          />
         </div>
-        <div>
-          <label for="vle-password-input" class="block text-sm font-medium text-slate-700">Mật khẩu VLE</label>
-          <input id="vle-password-input" type="password" required autocomplete="off" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none" />
+
+        <!-- Security Guarantee (Figma 6:414) -->
+        <div class="flex items-center gap-[10px] rounded-[8px] border border-[#a7f3d0] bg-[#ecfdf5] px-[14px] py-[12px]">
+          <img src="/assets/figma/icon-lock.svg" alt="" width="16" height="16" class="h-[16px] w-[16px] shrink-0" />
+          <p class="text-[12px] leading-[18px] text-[#047857]">
+            An toàn: Mật khẩu chỉ dùng 1 lần trên RAM để làm mới phiên; dữ liệu phiên được mã hóa AES-256 trên Redis và tự xóa sau 30 phút.
+          </p>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button id="btn-cancel-ephemeral" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            Hủy
+
+        <!-- Modal Footer (Figma 6:419) -->
+        <div class="flex items-center justify-end gap-[10px] pt-1">
+          <button id="btn-cancel-ephemeral" type="button" class="vle-btn-secondary">
+            Để sau
           </button>
-          <button id="btn-submit-ephemeral" type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
-            Kết nối VLE
+          <button id="btn-submit-ephemeral" type="submit" class="vle-btn-primary">
+            Xác thực &amp; Kết nối
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Course TOC Preview, 3-Group Filter Override & Scan Config (Day 36) -->
-  <div id="toc-scan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
-    <div class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-      <!-- Modal Header -->
-      <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
-        <div>
-          <h3 id="toc-modal-title" class="text-lg font-bold text-slate-900">Xem trước mục lục &amp; Cấu hình quét</h3>
-          <p id="toc-modal-subtitle" class="mt-0.5 text-xs text-slate-500">
-            Kiểm tra phân loại 3 nhóm (Tóm tắt / Đánh dấu hành động / Bỏ qua) và tùy chỉnh trước khi chạy.
-          </p>
+  <!-- Screen 04: Cấu hình quét khóa học (Figma 7:261) -->
+  <div id="toc-scan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-3 backdrop-blur-[2px] sm:p-5">
+    <div class="flex max-h-[94vh] w-full max-w-[1184px] flex-col overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-[#f8fafc] shadow-2xl">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] bg-white px-6 py-4">
+        <div class="space-y-1">
+          <button id="btn-close-toc-modal" type="button" class="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#475569] hover:text-[#0f172a]">
+            <span aria-hidden="true">&larr;</span>
+            <span>Quay lại Khóa học</span>
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 id="toc-modal-title" class="vle-page-title">Cấu hình quét khóa học</h3>
+            <span id="toc-course-badge" class="vle-badge-neutral rounded-full px-[10px] py-[4px] font-mono text-[12px] font-medium"></span>
+          </div>
+          <p id="toc-modal-subtitle" class="text-[12px] text-[#475569]"></p>
         </div>
-        <button id="btn-close-toc-modal" type="button" class="rounded-lg px-2 py-1 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">&times;</button>
+        <button id="btn-cancel-toc-modal" type="button" aria-label="Đóng" class="flex h-[32px] w-[32px] items-center justify-center rounded-[8px] bg-[#f1f5f9] hover:bg-[#e2e8f0]">
+          <img src="/assets/figma/icon-x.svg" alt="" width="16" height="16" class="h-[16px] w-[16px]" />
+        </button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="grid flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 lg:grid-cols-12">
-        <!-- Left 7 cols: Course TOC Tree + 3-Group Filter Overrides -->
-        <div class="space-y-4 lg:col-span-7">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="toc-group-summary" class="flex flex-wrap items-center gap-2 text-xs font-semibold"></div>
-            <div class="flex items-center gap-2 text-xs">
-              <button id="btn-toc-select-all" type="button" class="font-medium text-blue-700 hover:underline">Chọn hết</button>
-              <span class="text-slate-300">|</span>
-              <button id="btn-toc-deselect-all" type="button" class="font-medium text-slate-600 hover:underline">Bỏ chọn</button>
+      <!-- 2-Column Figma Body (7:299) -->
+      <div class="grid flex-1 grid-cols-1 gap-[24px] overflow-y-auto p-6 lg:grid-cols-12">
+        <!-- Left 7 cols: Chapters Card (7:300) -->
+        <div class="vle-card flex flex-col p-[24px] lg:col-span-7">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h4 class="vle-section-heading">1. Chọn chương mục cần quét</h4>
+              <p class="mt-0.5 text-[12px] leading-[18px] text-[#475569]">
+                Chỉ chọn các chương bạn cần ôn để quét nhanh và gọn hơn
+              </p>
+            </div>
+            <div class="flex items-center gap-2 text-[12px] font-semibold">
+              <button id="btn-toc-select-all" type="button" class="text-[#2563eb] hover:underline">Chọn tất cả</button>
+              <span class="text-[#cbd5e1]">·</span>
+              <button id="btn-toc-deselect-all" type="button" class="text-[#475569] hover:underline">Bỏ chọn</button>
             </div>
           </div>
 
-          <div id="toc-alert" class="hidden rounded-lg border px-3 py-2 text-xs"></div>
-          <div id="toc-loading" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
+          <div id="toc-group-summary" class="mt-3 flex flex-wrap items-center gap-2 text-[12px] font-medium"></div>
+          <div id="toc-alert" class="mt-3 hidden rounded-[8px] border px-3.5 py-2.5 text-[12px]"></div>
+          <div id="toc-loading" class="mt-4 hidden rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] p-6 text-center text-[13px] text-[#475569]">
             Đang tải cây chương mục khóa học từ vle.hcmue.edu.vn...
           </div>
-          <div id="toc-sections-list" class="space-y-3"></div>
+
+          <div id="toc-sections-list" class="mt-4 space-y-[10px]"></div>
         </div>
 
-        <!-- Right 5 cols: Scan & Summarization Config Form -->
-        <form id="form-start-scan" class="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-5">
-          <h4 class="text-sm font-bold text-slate-900">Cấu hình trích xuất &amp; Tóm tắt</h4>
+        <!-- Right 5 cols: Summary Options Card (7:349) -->
+        <form id="form-start-scan" class="vle-card flex flex-col justify-between gap-[20px] p-[24px] lg:col-span-5">
+          <div class="space-y-[20px]">
+            <h4 class="vle-section-heading">2. Chọn cách tóm tắt</h4>
 
-          <div>
-            <label for="scan-mode-select" class="block text-xs font-semibold text-slate-700">Chế độ tóm tắt</label>
-            <select id="scan-mode-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-              <option value="TEXTRANK_OFFLINE">TextRank Ngoại tuyến (Miễn phí, không cần API)</option>
-              <option value="HYBRID">Hybrid (TextRank tiền nén + AI tinh chỉnh)</option>
-              <option value="LLM_MAP_REDUCE">LLM Map–Reduce 3 tầng (AI chuyên sâu)</option>
-            </select>
-          </div>
+            <!-- Engine Choice Radio Cards (Figma 7:351) -->
+            <div class="space-y-[10px]" role="radiogroup" aria-label="Động cơ tóm tắt">
+              <label data-engine-card="ai" class="flex cursor-pointer items-start gap-[12px] rounded-[10px] border-2 border-[#2563eb] bg-[#eff6ff]/60 p-[14px] transition">
+                <input type="radio" name="figma_engine_choice" value="ai" class="mt-1 h-[16px] w-[16px] shrink-0 accent-[#2563eb]" />
+                <div class="min-w-0">
+                  <div class="text-[14px] font-semibold leading-[20px] text-[#0f172a]">Tóm tắt bằng AI (Khuyên dùng)</div>
+                  <div class="mt-0.5 text-[12px] leading-[18px] text-[#475569]">
+                    Tổng hợp mạch lạc, làm rõ khái niệm &amp; sinh câu hỏi ôn thi.
+                  </div>
+                </div>
+              </label>
 
-          <div id="scan-llm-group" class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="scan-provider-select" class="block text-xs font-semibold text-slate-700">Nhà cung cấp AI</label>
-              <select id="scan-provider-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm">
-                <option value="none">Không dùng AI</option>
-                <option value="gemini">Google Gemini</option>
-                <option value="openai">OpenAI / Tương thích</option>
-                <option value="ollama">Ollama cục bộ</option>
+              <label data-engine-card="offline" class="flex cursor-pointer items-start gap-[12px] rounded-[10px] border border-[#e2e8f0] bg-white p-[14px] transition hover:border-[#cbd5e1]">
+                <input type="radio" name="figma_engine_choice" value="offline" checked class="mt-1 h-[16px] w-[16px] shrink-0 accent-[#2563eb]" />
+                <div class="min-w-0">
+                  <div class="text-[14px] font-semibold leading-[20px] text-[#0f172a]">Tóm tắt Offline nhanh (TextRank)</div>
+                  <div class="mt-0.5 text-[12px] leading-[18px] text-[#475569]">
+                    Chạy ngay không cần API key, lọc nhanh các câu trọng tâm.
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <!-- AI Provider/Mode Controls (shown when AI engine chosen) -->
+            <div id="scan-ai-suboptions" class="hidden space-y-3 rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] p-3.5">
+              <div>
+                <label for="scan-mode-select" class="block text-[12px] font-semibold text-[#0f172a]">Chiến lược tóm tắt</label>
+                <select id="scan-mode-select" class="mt-1 w-full rounded-[8px] border border-[#cbd5e1] bg-white px-3 py-2 text-[13px]">
+                  <option value="TEXTRANK_OFFLINE">TextRank Ngoại tuyến (Offline)</option>
+                  <option value="HYBRID">Hybrid (TextRank tiền nén + AI tinh chỉnh)</option>
+                  <option value="LLM_MAP_REDUCE">LLM Map–Reduce 3 tầng (AI chuyên sâu)</option>
+                </select>
+              </div>
+              <div id="scan-llm-group" class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="scan-provider-select" class="block text-[12px] font-semibold text-[#0f172a]">Nhà cung cấp AI</label>
+                  <select id="scan-provider-select" class="mt-1 w-full rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 py-2 text-[13px]">
+                    <option value="none">Không dùng AI</option>
+                    <option value="gemini">Google Gemini</option>
+                    <option value="openai">OpenAI / Tương thích</option>
+                    <option value="ollama">Ollama cục bộ</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="scan-model-input" class="block text-[12px] font-semibold text-[#0f172a]">Model (tùy chọn)</label>
+                  <input id="scan-model-input" type="text" placeholder="Mặc định hệ thống" class="mt-1 w-full rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 py-2 text-[13px]" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Style Picker Pills (Figma 7:363) -->
+            <div class="space-y-[8px]">
+              <label for="scan-profile-select" class="block text-[12px] font-semibold leading-[16px] text-[#0f172a]">
+                Phong cách tài liệu Markdown
+              </label>
+              <div id="scan-style-pills" class="grid grid-cols-3 gap-[8px]">
+                <button type="button" data-style-pill="chi_tiet" class="rounded-[8px] border border-[#2563eb] bg-[#eff6ff] px-2 py-[8px] text-[12px] font-semibold text-[#1d4ed8]">
+                  Ôn thi chi tiết
+                </button>
+                <button type="button" data-style-pill="de_cuong" class="rounded-[8px] border border-[#e2e8f0] bg-white px-2 py-[8px] text-[12px] font-medium text-[#475569] hover:bg-[#f8fafc]">
+                  Đề cương ngắn
+                </button>
+                <button type="button" data-style-pill="qa_flashcard" class="rounded-[8px] border border-[#e2e8f0] bg-white px-2 py-[8px] text-[12px] font-medium text-[#475569] hover:bg-[#f8fafc]">
+                  Hỏi – Đáp (Q&amp;A)
+                </button>
+              </div>
+              <select id="scan-profile-select" class="w-full rounded-[8px] border border-[#cbd5e1] bg-white px-3 py-2 text-[13px] text-[#0f172a]">
+                <option value="">Mặc định (Ôn thi chi tiết)</option>
               </select>
             </div>
-            <div>
-              <label for="scan-model-input" class="block text-xs font-semibold text-slate-700">Model (tùy chọn)</label>
-              <input id="scan-model-input" type="text" placeholder="Mặc định hệ thống" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+
+            <!-- OCR Toggle Card (Figma 7:372) -->
+            <div class="flex items-center justify-between gap-3 rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] px-[14px] py-[12px]">
+              <div class="min-w-0">
+                <div class="text-[12px] font-semibold leading-[16px] text-[#0f172a]">
+                  Đọc chữ từ PDF dạng ảnh scan (OCR)
+                </div>
+                <div class="mt-0.5 text-[12px] leading-[18px] text-[#475569]">
+                  Hỗ trợ tiếng Việt cho tài liệu giảng viên chụp scan
+                </div>
+              </div>
+              <label class="vle-switch" aria-label="Bật OCR tiếng Việt">
+                <input id="scan-enable-ocr" type="checkbox" checked />
+                <span class="vle-switch-track"></span>
+                <span class="vle-switch-thumb"></span>
+              </label>
             </div>
+
+            <!-- Collapsible Advanced Options (preserves full backend controls cleanly) -->
+            <details class="rounded-[10px] border border-[#e2e8f0] bg-white px-[14px] py-[10px]">
+              <summary class="cursor-pointer select-none text-[12px] font-semibold text-[#475569] hover:text-[#0f172a]">
+                Tùy chọn nâng cao (Video/Voice, Bộ đọc PDF, Nhúng ảnh)
+              </summary>
+              <div class="mt-3 space-y-3 border-t border-[#f1f5f9] pt-3">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="scan-pdf-engine" class="block text-[12px] font-semibold text-[#0f172a]">Bộ đọc PDF</label>
+                    <select id="scan-pdf-engine" class="mt-1 w-full rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-[12px]">
+                      <option value="pymupdf">PyMuPDF + pdfplumber</option>
+                      <option value="docling">Docling (Học thuật)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="scan-embed-mode" class="block text-[12px] font-semibold text-[#0f172a]">Nhúng ảnh Infographic</label>
+                    <select id="scan-embed-mode" class="mt-1 w-full rounded-[8px] border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-[12px]">
+                      <option value="relative_zip">Đường dẫn gọn (.zip)</option>
+                      <option value="base64_inline">Base64 độc lập (.md)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="flex items-center gap-2 text-[12px] text-[#475569]">
+                  <input id="scan-skip-default" type="checkbox" checked class="h-4 w-4 rounded accent-[#2563eb]" />
+                  <span>Tự lọc bỏ Lời nói đầu, Giới thiệu chung &amp; Khảo sát HTML</span>
+                </label>
+                <label class="flex items-center gap-2 text-[12px] text-[#475569]">
+                  <input id="scan-enable-media" type="checkbox" checked class="h-4 w-4 rounded accent-[#2563eb]" />
+                  <span>Phân tích Video &amp; Voice (Phụ đề / Whisper + Keyframe)</span>
+                </label>
+                <div class="rounded-[8px] border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-2 text-[11px] leading-[16px] text-[#047857]">
+                  <strong>An toàn kỳ thi:</strong> Mọi mục Bài thi/Trắc nghiệm chỉ được đưa vào <em>Action Checklist</em>, hệ thống tuyệt đối không tự bấm bắt đầu làm bài.
+                </div>
+              </div>
+            </details>
           </div>
 
-          <div>
-            <label for="scan-profile-select" class="block text-xs font-semibold text-slate-700">Hồ sơ phong cách tóm tắt</label>
-            <select id="scan-profile-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-              <option value="">Mặc định (Ôn thi chi tiết)</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="scan-pdf-engine" class="block text-xs font-semibold text-slate-700">Bộ đọc PDF</label>
-              <select id="scan-pdf-engine" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm">
-                <option value="pymupdf">PyMuPDF + pdfplumber</option>
-                <option value="docling">Docling (Học thuật)</option>
-              </select>
+          <!-- Summary Footer & CTA (Figma 7:378-7:382) -->
+          <div class="space-y-[16px] border-t border-[#e2e8f0] pt-[16px]">
+            <div class="flex items-center justify-between text-[12px]">
+              <span id="toc-selected-footer" class="font-medium text-[#475569]">Đã chọn toàn bộ khóa học</span>
+              <span class="font-medium text-[#64748b]">Dự kiến ~1–2 phút</span>
             </div>
-            <div>
-              <label for="scan-embed-mode" class="block text-xs font-semibold text-slate-700">Nhúng ảnh Infographic</label>
-              <select id="scan-embed-mode" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm">
-                <option value="relative_zip">Đường dẫn gọn (.zip)</option>
-                <option value="base64_inline">Base64 độc lập (.md)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="space-y-2 border-t border-slate-200 pt-3 text-xs text-slate-700">
-            <label class="flex items-center gap-2">
-              <input id="scan-skip-default" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
-              Tự lọc bỏ Lời nói đầu, Giới thiệu chung &amp; Khảo sát HTML
-            </label>
-            <label class="flex items-center gap-2">
-              <input id="scan-enable-ocr" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
-              Tự động OCR tiếng Việt cho trang PDF dạng ảnh scan
-            </label>
-            <label class="flex items-center gap-2">
-              <input id="scan-enable-media" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
-              Phân tích Video &amp; Voice (Phụ đề / Whisper + Keyframe)
-            </label>
-          </div>
-
-          <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-[11px] text-emerald-800">
-            <strong>An toàn kỳ thi:</strong> Mọi mục Bài thi/Trắc nghiệm chỉ được đưa vào <em>Action Checklist</em>, hệ thống tuyệt đối không tự bấm bắt đầu làm bài.
-          </div>
-
-          <div class="flex justify-end gap-2 pt-2">
-            <button id="btn-cancel-toc-modal" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
-              Đóng
-            </button>
-            <button id="btn-start-scan-submit" type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50">
+            <button id="btn-start-scan-submit" type="submit" class="vle-btn-primary h-[42px] w-full">
               Bắt đầu quét &amp; Tóm tắt
             </button>
           </div>

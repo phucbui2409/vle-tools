@@ -1,112 +1,698 @@
-/* VLE-Tool shared base styles & typography */
+/* VLE-Tool Design System — aligned with Figma Semantic Tokens & Typography */
 :root {
-  --vle-primary: #1d4ed8;
-  --vle-primary-dark: #1e40af;
-  --vle-surface: #ffffff;
-  --vle-bg: #f8fafc;
-  --vle-border: #e2e8f0;
-  --vle-text: #0f172a;
-  --vle-muted: #64748b;
+  /* Semantic Surface & Canvas Colors */
+  --color-bg-canvas: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1f5f9;
+  --color-bg-brand: #2563eb;
+  --color-bg-brand-hover: #1d4ed8;
+  --color-bg-brand-soft: #eff6ff;
+  --color-bg-brand-tint: #dbeafe;
+  --color-bg-success: #059669;
+  --color-bg-success-soft: #ecfdf5;
+  --color-bg-warning-soft: #fffbeb;
+  --color-bg-danger: #dc2626;
+  --color-bg-danger-soft: #fef2f2;
+  --color-bg-dark: #0f172a;
+
+  /* Borders */
+  --color-border-default: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-border-success: #a7f3d0;
+  --color-border-danger: #fecaca;
+
+  /* Text */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --color-text-brand: #2563eb;
+  --color-text-brand-strong: #1d4ed8;
+  --color-text-success: #047857;
+  --color-text-on-brand: #ffffff;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-card: 0px 1px 3px 0px rgba(15, 23, 42, 0.05), 0px 4px 12px -2px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0px 4px 10px -2px rgba(15, 23, 42, 0.07), 0px 12px 24px -6px rgba(37, 99, 235, 0.08);
+  --shadow-modal: 0px 20px 40px -10px rgba(15, 23, 42, 0.16);
+
+  /* Backward-compatible legacy aliases */
+  --vle-primary: var(--color-bg-brand);
+  --vle-primary-dark: var(--color-bg-brand-hover);
+  --vle-surface: var(--color-bg-surface);
+  --vle-bg: var(--color-bg-canvas);
+  --vle-border: var(--color-border-default);
+  --vle-text: var(--color-text-primary);
+  --vle-muted: var(--color-text-secondary);
 }
 
 * {
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--vle-bg);
-  color: var(--vle-text);
-  line-height: 1.5;
+.vle-btn-primary.hidden,
+.vle-btn-primary-sm.hidden,
+.vle-btn-secondary.hidden,
+.vle-btn-secondary-sm.hidden,
+.vle-btn-danger.hidden,
+.vle-card.hidden,
+.vle-modal-card.hidden,
+button.vle-btn-primary.hidden,
+button.vle-btn-secondary.hidden,
+button.vle-btn-danger.hidden {
+  display: none;
 }
 
+body {
+  margin: 0;
+  font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Figma Container & Card Primitives */
+.vle-container {
+  width: 100%;
+  max-width: 1184px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+div.vle-card,
+section.vle-card,
+aside.vle-card,
+form.vle-card,
+article.vle-card,
+.vle-card {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+article.vle-course-card,
+div.vle-course-card,
+.vle-course-card {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+article.vle-course-card:hover,
+div.vle-course-card:hover,
+.vle-course-card:hover {
+  border-color: #93c5fd;
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+div.vle-modal-card,
+section.vle-modal-card,
+.vle-modal-card {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
+}
+
+/* Figma Typography Helpers */
+.vle-page-title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+
+.vle-section-heading {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--color-text-primary);
+}
+
+.vle-card-title {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--color-text-primary);
+}
+
+/* Figma Buttons (higher specificity than Tailwind Preflight [type='button']) */
+button.vle-btn-primary,
+a.vle-btn-primary,
+.vle-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: 10px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+button.vle-btn-primary:hover:not(:disabled),
+a.vle-btn-primary:hover,
+.vle-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-bg-brand-hover);
+}
+
+button.vle-btn-primary:disabled,
+.vle-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.vle-btn-primary-sm,
+a.vle-btn-primary-sm,
+.vle-btn-primary-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+button.vle-btn-primary-sm:hover:not(:disabled),
+a.vle-btn-primary-sm:hover,
+.vle-btn-primary-sm:hover:not(:disabled) {
+  background-color: var(--color-bg-brand-hover);
+}
+
+button.vle-btn-secondary,
+a.vle-btn-secondary,
+.vle-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: 10px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button.vle-btn-secondary:hover:not(:disabled),
+a.vle-btn-secondary:hover,
+.vle-btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-bg-canvas);
+  border-color: #94a3b8;
+}
+
+button.vle-btn-secondary-sm,
+a.vle-btn-secondary-sm,
+.vle-btn-secondary-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button.vle-btn-secondary-sm:hover:not(:disabled),
+a.vle-btn-secondary-sm:hover,
+.vle-btn-secondary-sm:hover:not(:disabled) {
+  background-color: var(--color-bg-canvas);
+  border-color: #94a3b8;
+}
+
+button.vle-btn-danger,
+.vle-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--color-bg-danger-soft);
+  color: var(--color-bg-danger);
+  border: 1px solid var(--color-border-danger);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+button.vle-btn-danger:hover:not(:disabled),
+.vle-btn-danger:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+/* Figma Input */
+input.vle-input,
+select.vle-input,
+textarea.vle-input,
+.vle-input {
+  width: 100%;
+  height: 42px;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input.vle-input::placeholder,
+.vle-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+input.vle-input:focus,
+select.vle-input:focus,
+textarea.vle-input:focus,
+.vle-input:focus {
+  outline: none;
+  border-color: var(--color-bg-brand);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Figma Toggle Switch */
+.vle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.vle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.vle-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: #cbd5e1;
+  transition: background-color 0.18s ease;
+}
+
+.vle-switch-thumb {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+  transition: transform 0.18s ease;
+}
+
+.vle-switch input:checked + .vle-switch-track {
+  background-color: var(--color-bg-brand);
+}
+
+.vle-switch input:checked + .vle-switch-track + .vle-switch-thumb {
+  transform: translateX(18px);
+}
+
+.vle-switch input:focus-visible + .vle-switch-track {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+/* Shared TopNavBar (Figma 5:94) */
 .vle-shell-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
+  min-height: 64px;
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--vle-border);
+  border-bottom: 1px solid var(--color-border-default);
 }
 
 .vle-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.85rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  line-height: 20px;
   font-weight: 500;
-  color: #475569;
+  color: var(--color-text-secondary);
   text-decoration: none;
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .vle-nav-link:hover {
-  background-color: #f1f5f9;
-  color: var(--vle-text);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
 }
 
 .vle-nav-link.active {
-  background-color: #eff6ff;
-  color: var(--vle-primary);
-  font-weight: 600;
+  background-color: var(--color-bg-brand-soft);
+  color: var(--color-text-brand-strong);
+  font-weight: 500;
 }
 
 .vle-badge-connected {
-  background-color: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
+  background-color: var(--color-bg-success-soft);
+  color: var(--color-text-success);
+  border: 1px solid var(--color-border-success);
 }
 
 .vle-badge-disconnected {
-  background-color: #fff7ed;
-  color: #c2410c;
-  border: 1px solid #fed7aa;
+  background-color: var(--color-bg-warning-soft);
+  color: #b45309;
+  border: 1px solid #fde68a;
 }
 
-/* Markdown Academic Prose Typography (Viewer) */
+.vle-badge-neutral {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+}
+
+/* Login Canvas, Ambient Orbs & Cute Mascot Animations (Bé Cú VLE) */
+.vle-login-canvas {
+  background-image: linear-gradient(138deg, rgb(235, 243, 255) 0%, rgb(248, 250, 252) 48%, rgb(224, 231, 255) 100%);
+}
+
+.vle-mascot-frame {
+  background-image: linear-gradient(138deg, #dbeafe 0%, #eff6ff 52%, #e0e7ff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-modal);
+}
+
+@keyframes vleOrbDriftY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes vleOrbDriftX {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(22px); }
+}
+
+@keyframes vleMascotBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes vleMascotShadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.42; }
+  50% { transform: scaleX(0.84); opacity: 0.24; }
+}
+
+@keyframes vleWingWave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(4deg); }
+}
+
+@keyframes vleTasselSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg); }
+}
+
+@keyframes vleNaturalBlinkOpen {
+  0%, 91%, 97%, 100% { opacity: 1; }
+  93%, 95% { opacity: 0; }
+}
+
+@keyframes vleNaturalBlinkClosed {
+  0%, 91%, 97%, 100% { opacity: 0; }
+  93%, 95% { opacity: 1; }
+}
+
+@keyframes vleSparkleTwinkle {
+  0%, 100% { transform: scale(0.82) rotate(0deg); opacity: 0.55; }
+  50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
+}
+
+@keyframes vleMascotHop {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-18px) scale(1.05); }
+  60% { transform: translateY(2px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes vleBubbleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.vle-bg-orb-1 { animation: vleOrbDriftY 7s ease-in-out infinite; }
+.vle-bg-orb-2 { animation: vleOrbDriftX 8.5s ease-in-out infinite; }
+.vle-bg-orb-3 { animation: vleOrbDriftY 9s ease-in-out 1.2s infinite; }
+
+.vle-mascot-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vle-mascot-bob {
+  animation: vleMascotBob 3.4s ease-in-out infinite;
+}
+
+.vle-mascot-wrap:hover .vle-mascot-svg {
+  transform: scale(1.03);
+}
+
+.vle-mascot-svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vle-mascot-shadow {
+  animation: vleMascotShadow 3.4s ease-in-out infinite;
+}
+
+.vle-mascot-bubble {
+  animation: vleBubbleFloat 3.4s ease-in-out 0.3s infinite;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.vle-mascot-wing {
+  transform-box: fill-box;
+  transform-origin: 18% 82%;
+  animation: vleWingWave 2.6s ease-in-out infinite;
+}
+
+.vle-mascot-tassel {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: vleTasselSway 3s ease-in-out infinite;
+}
+
+.vle-sparkle-1 { animation: vleSparkleTwinkle 2.8s ease-in-out infinite; }
+.vle-sparkle-2 { animation: vleSparkleTwinkle 3.2s ease-in-out 0.7s infinite; }
+.vle-sparkle-3 { animation: vleSparkleTwinkle 2.5s ease-in-out 1.3s infinite; }
+
+/* Default eye & expression states */
+.vle-eyes-open { animation: vleNaturalBlinkOpen 4.2s ease-in-out infinite; }
+.vle-eyes-blink { opacity: 0; animation: vleNaturalBlinkClosed 4.2s ease-in-out infinite; }
+.vle-eyes-shy { opacity: 0; transition: opacity 0.18s ease; }
+.vle-eyes-peek { opacity: 0; transition: opacity 0.18s ease; }
+
+.vle-pupils {
+  transition: transform 0.22s ease;
+}
+
+.vle-mascot-blush {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Interactive Mascot States synced with Login Form */
+#vle-mascot[data-mascot-state="focus"] .vle-pupils {
+  transform: translate(5px, 2px);
+}
+
+#vle-mascot[data-mascot-state="focus"] .vle-mascot-svg {
+  transform: rotate(3deg);
+}
+
+#vle-mascot[data-mascot-state="shy"] .vle-eyes-open,
+#vle-mascot[data-mascot-state="shy"] .vle-eyes-blink {
+  animation: none;
+  opacity: 0;
+}
+
+#vle-mascot[data-mascot-state="shy"] .vle-eyes-shy {
+  opacity: 1;
+}
+
+#vle-mascot[data-mascot-state="shy"] .vle-mascot-svg {
+  transform: rotate(-5deg);
+}
+
+#vle-mascot[data-mascot-state="shy"] .vle-mascot-blush {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+#vle-mascot[data-mascot-state="shy"] .vle-mascot-wing {
+  animation: none;
+  transform: rotate(16deg);
+}
+
+#vle-mascot[data-mascot-state="peek"] .vle-eyes-open,
+#vle-mascot[data-mascot-state="peek"] .vle-eyes-blink {
+  animation: none;
+  opacity: 0;
+}
+
+#vle-mascot[data-mascot-state="peek"] .vle-eyes-peek {
+  opacity: 1;
+}
+
+#vle-mascot[data-mascot-state="peek"] .vle-mascot-svg {
+  transform: rotate(4deg);
+}
+
+#vle-mascot[data-mascot-state="loading"] .vle-mascot-wing {
+  animation-duration: 0.8s;
+}
+
+#vle-mascot[data-mascot-state="happy"] .vle-eyes-open {
+  animation: none;
+  opacity: 0;
+}
+
+#vle-mascot[data-mascot-state="happy"] .vle-eyes-blink {
+  animation: none;
+  opacity: 1;
+}
+
+#vle-mascot.is-hopping .vle-mascot-svg {
+  animation: vleMascotHop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vle-bg-orb-1,
+  .vle-bg-orb-2,
+  .vle-bg-orb-3,
+  .vle-mascot-bob,
+  .vle-mascot-shadow,
+  .vle-mascot-bubble,
+  .vle-mascot-wing,
+  .vle-mascot-tassel,
+  .vle-eyes-open,
+  .vle-eyes-blink,
+  .vle-sparkle-1,
+  .vle-sparkle-2,
+  .vle-sparkle-3 {
+    animation: none;
+  }
+}
+
+/* Markdown Academic Prose Typography (Figma 06 · Markdown Paper 7:513) */
 .vle-prose {
-  color: #1e293b;
-  font-size: 0.95rem;
+  color: #334155;
+  font-size: 14px;
   line-height: 1.75;
 }
 
 .vle-prose h1 {
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 0 0 1rem 0;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #e2e8f0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+  margin: 0 0 18px 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border-default);
 }
 
 .vle-prose h2 {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #1e3a8a;
-  margin: 1.75rem 0 0.75rem 0;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid #e2e8f0;
-  scroll-margin-top: 5rem;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--color-text-primary);
+  margin: 28px 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+  scroll-margin-top: 8.75rem;
 }
 
 .vle-prose h3 {
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 1.25rem 0 0.5rem 0;
-  scroll-margin-top: 5rem;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--color-text-primary);
+  margin: 20px 0 8px 0;
+  scroll-margin-top: 8.75rem;
 }
 
 .vle-prose p {
-  margin: 0.65rem 0;
+  margin: 10px 0;
 }
 
 .vle-prose ul,
 .vle-prose ol {
-  margin: 0.6rem 0 0.9rem 1.35rem;
+  margin: 10px 0 14px 20px;
 }
 
 .vle-prose ul {
@@ -118,82 +704,125 @@ body {
 }
 
 .vle-prose li {
-  margin: 0.3rem 0;
+  margin: 5px 0;
 }
 
+.vle-prose input[type="checkbox"],
+.vle-prose input.vle-md-checkbox {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px;
+  padding: 0;
+  margin: 0 8px 0 0;
+  display: inline-block;
+  vertical-align: -2px;
+  accent-color: var(--color-bg-brand);
+  border-radius: 4px;
+  cursor: default;
+}
+
+.vle-prose li:has(> input[type="checkbox"]),
+.vle-prose li:has(> input.vle-md-checkbox) {
+  list-style-type: none;
+  margin-left: -18px;
+}
+
+/* Figma Exam Tip Callout (7:527) */
 .vle-prose blockquote {
-  margin: 0.9rem 0;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid #1d4ed8;
-  background-color: #eff6ff;
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--color-bg-brand);
+  background-color: var(--color-bg-brand-soft);
   color: #1e3a8a;
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  line-height: 1.65;
 }
 
+.vle-prose blockquote p {
+  margin: 0;
+}
+
+/* Figma Protocol Table (7:530) */
 .vle-prose table {
   width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-  font-size: 0.875rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 18px 0;
+  font-size: 13px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .vle-prose th,
 .vle-prose td {
-  border: 1px solid #cbd5e1;
-  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--color-border-default);
+  padding: 10px 16px;
   text-align: left;
 }
 
+.vle-prose tr:last-child td {
+  border-bottom: none;
+}
+
 .vle-prose th {
-  background-color: #f1f5f9;
-  font-weight: 700;
-  color: #0f172a;
+  background-color: #f8fafc;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.vle-prose td {
+  color: var(--color-text-primary);
 }
 
 .vle-prose pre {
-  margin: 0.9rem 0;
-  padding: 0.9rem 1rem;
-  border-radius: 0.75rem;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
   background-color: #0f172a;
   color: #e2e8f0;
   overflow-x: auto;
-  font-size: 0.84rem;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .vle-prose code:not(pre code) {
-  background-color: #f1f5f9;
-  color: #be123c;
-  padding: 0.12rem 0.35rem;
-  border-radius: 0.3rem;
-  font-size: 0.85em;
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-brand-strong);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12.5px;
 }
 
 .vle-prose img {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 1rem auto;
-  border-radius: 0.75rem;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  margin: 18px auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-card);
 }
 
 .vle-prose a {
-  color: #1d4ed8;
+  color: var(--color-text-brand);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .vle-prose hr {
   border: none;
-  border-top: 1px solid #e2e8f0;
-  margin: 1.5rem 0;
+  border-top: 1px solid var(--color-border-default);
+  margin: 24px 0;
 }
 
 .vle-mermaid-box {
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
   background-color: #f8fafc;
   overflow-x: auto;
   text-align: center;
