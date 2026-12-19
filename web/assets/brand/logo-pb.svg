@@ -1,0 +1,20 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo PB — VLE-Tool HCMUE">
+  <title>PB — VLE-Tool HCMUE</title>
+  <defs>
+    <linearGradient id="pb-slate-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="pb-slate-stem" x1="0" y1="16" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pb-slate-bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="#60A5FA" stroke-opacity="0.32" stroke-width="1.5" />
+  <rect x="11.5" y="16" width="5.5" height="32" rx="2.75" fill="url(#pb-slate-stem)" />
+  <path d="M19.2 16H21.25A9.25 9.25 0 0 1 21.25 34.5H19.2V29.25H21.25A4 4 0 0 0 21.25 21.25H19.2Z" fill="#FFFFFF" />
+  <circle cx="24.5" cy="44.8" r="3.2" fill="#38BDF8" />
+  <rect x="34" y="16" width="5.5" height="32" rx="2.75" fill="url(#pb-slate-stem)" />
+  <path d="M41.5 16H42.8A8.7 8.7 0 0 1 49.06 30.72A9.7 9.7 0 0 1 43 48H41.5V43.2H43A4.9 4.9 0 0 0 43 33.4H41.5V28.8H42.8A4.1 4.1 0 0 0 42.8 20.6H41.5Z" fill="#FFFFFF" />
+</svg>
