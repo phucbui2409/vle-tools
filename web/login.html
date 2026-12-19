@@ -3,88 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đăng nhập VLE — VLE-Tool</title>
+  <title>Đăng nhập — VLE-Tool HCMUE</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/logo-pb.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/app.css?v=figma3" />
 </head>
-<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-  <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-    <div class="flex items-center gap-3">
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-sm font-bold text-white">
-        VT
-      </div>
-      <div>
-        <h1 class="text-lg font-bold text-slate-900">VLE-Tool HCMUE</h1>
-        <p class="text-xs text-slate-500">Đăng nhập trực tiếp bằng tài khoản vle.hcmue.edu.vn</p>
-      </div>
-    </div>
-
-    <div class="mt-5 rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-900">
-      <strong>Đăng nhập 1 bước (Không cần đăng ký):</strong> Dùng tài khoản VLE HCMUE của bạn để đăng nhập, hệ thống sẽ
-      <strong>tự động liên kết phiên VLE</strong> và <strong>đồng bộ My Courses</strong> ngay lập tức.
-    </div>
-
-    <div id="auth-alert" class="mt-4 hidden rounded-lg border px-3 py-2 text-sm" role="alert"></div>
-    <p id="caps-warning" class="mt-2 hidden text-xs font-medium text-amber-600">
-      Lưu ý: Phím Caps Lock đang bật.
-    </p>
-
-    <!-- Form duy nhat: Dang nhap truc tiep bang tai khoan VLE HCMUE -->
-    <form id="login-form" class="mt-5 space-y-4">
-      <div>
-        <label for="login-username" class="block text-sm font-medium text-slate-700">
-          Tài khoản VLE (MSSV hoặc Email HCMUE)
-        </label>
-        <input
-          id="login-username"
-          type="text"
-          autocomplete="username"
-          required
-          placeholder="VD: 4801104001 hoặc email@student.hcmue.edu.vn"
-          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between">
-          <label for="login-password" class="block text-sm font-medium text-slate-700">Mật khẩu VLE</label>
-          <button
-            type="button"
-            data-toggle-password="login-password"
-            class="text-xs font-medium text-blue-700 hover:underline"
-          >
-            Hiện
-          </button>
-        </div>
-        <input
-          id="login-password"
-          type="password"
-          autocomplete="current-password"
-          required
-          placeholder="••••••••"
-          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
-        />
-      </div>
-
-      <label class="flex items-center gap-2 text-xs text-slate-600">
-        <input id="login-auto-sync" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
-        Tự động đồng bộ danh sách <strong>My Courses</strong> sau khi đăng nhập
-      </label>
-
-      <button
-        id="btn-vle-login-submit"
-        type="submit"
-        class="w-full rounded-lg bg-blue-700 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
-      >
-        Đăng nhập &amp; Liên kết VLE
-      </button>
-    </form>
-
-    <p class="mt-5 border-t border-slate-100 pt-4 text-[11px] leading-relaxed text-slate-500">
-      <strong>Bảo mật Zero-Plaintext:</strong> Mật khẩu VLE chỉ được dùng 1 lần trên RAM để xác thực với
-      <code>vle.hcmue.edu.vn</code> và xóa sạch ngay lập tức; phiên làm việc được mã hóa AES-256 trên Redis RAM và tự hủy sau 30 phút.
-    </p>
+<body class="vle-login-canvas relative min-h-screen overflow-x-hidden flex flex-col items-center justify-center px-4 py-8">
+  <!-- Background Decor from Figma (22:448) with gentle ambient drift -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <img src="/assets/figma/bg-grid-rings.svg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-90" />
+    <img src="/assets/figma/bg-orb-blue.svg" alt="" class="vle-bg-orb-1 absolute -left-[130px] -top-[140px] h-[560px] w-[560px] max-w-none" />
+    <img src="/assets/figma/bg-orb-cyan.svg" alt="" class="vle-bg-orb-2 absolute bottom-[-120px] left-[12%] h-[440px] w-[440px] max-w-none" />
+    <img src="/assets/figma/bg-orb-indigo.svg" alt="" class="vle-bg-orb-3 absolute -right-[100px] -top-[120px] h-[540px] w-[540px] max-w-none" />
   </div>
+
+  <!-- Main 2-Column Stage -->
+  <main class="relative z-10 flex w-full max-w-[1120px] flex-col items-center justify-center gap-[28px] lg:flex-row lg:items-stretch">
+    <!-- Left Column: Khuôn hoạt ảnh tối giản — 1 nhân vật Bé Cú VLE dễ thương -->
+    <section
+      aria-label="Khuôn hoạt ảnh nhân vật đồng hành VLE-Tool"
+      class="vle-mascot-frame relative hidden w-full overflow-hidden rounded-[20px] lg:flex lg:h-[620px] lg:w-[612px] lg:shrink-0 lg:flex-col lg:justify-between lg:p-[36px]"
+    >
+      <!-- Soft pastel background accents inside mascot frame -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="absolute left-1/2 top-[46%] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 blur-[44px]"></div>
+        <div class="absolute -bottom-[70px] -left-[70px] h-[220px] w-[220px] rounded-full bg-[#93c5fd]/25"></div>
+        <div class="absolute -right-[55px] -top-[45px] h-[180px] w-[180px] rounded-full bg-[#a5b4fc]/25"></div>
+      </div>
+
+      <!-- Top Brand Logo -->
+      <div class="relative z-10 flex items-center justify-between">
+        <div class="flex items-center gap-[10px]">
+          <img
+            src="/assets/brand/logo-pb.svg"
+            alt="Logo PB — VLE-Tool"
+            width="36"
+            height="36"
+            class="block h-[36px] w-[36px] shrink-0 rounded-[9px] drop-shadow-[0_2px_6px_rgba(15,23,42,0.16)]"
+          />
+          <span class="text-[18px] font-semibold leading-[26px] tracking-[-0.2px] text-[#0f172a]">VLE-Tool</span>
+          <span class="rounded-[6px] bg-[#dbeafe] px-[8px] py-[2px] text-[12px] font-semibold leading-[16px] text-[#2563eb]">
+            HCMUE
+          </span>
+        </div>
+      </div>
+
+      <!-- Center Cute Character Stage -->
+      <div class="relative z-10 flex flex-1 flex-col items-center justify-center">
+        <!-- Cute Speech Bubble -->
+        <div
+          id="mascot-bubble"
+          class="vle-mascot-bubble mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#bfdbfe] bg-white px-[16px] py-[8px] text-[13px] font-semibold text-[#1d4ed8] shadow-[0_6px_20px_-6px_rgba(37,99,235,0.22)]"
+        >
+          Chào bạn! Cùng ôn thi nhé ✨
+        </div>
+
+        <!-- Character + Floating Sparkles Wrapper -->
+        <div class="relative flex h-[286px] w-[340px] items-center justify-center">
+          <!-- Twinkling Sparkles -->
+          <svg aria-hidden="true" class="vle-sparkle-1 pointer-events-none absolute left-[24px] top-[34px] h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#3B82F6" />
+          </svg>
+          <svg aria-hidden="true" class="vle-sparkle-2 pointer-events-none absolute right-[20px] top-[92px] h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#F59E0B" />
+          </svg>
+          <svg aria-hidden="true" class="vle-sparkle-3 pointer-events-none absolute bottom-[52px] left-[40px] h-[14px] w-[14px]" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#6366F1" />
+          </svg>
+
+          <!-- Cute Interactive Animated Mascot: Bé Cú VLE -->
+          <div
+            id="vle-mascot"
+            data-mascot-state="idle"
+            role="button"
+            tabindex="0"
+            aria-label="Bé Cú VLE dễ thương — bấm để tương tác"
+            title="Bấm vào Bé Cú nhé!"
+            class="vle-mascot-wrap relative cursor-pointer select-none focus:outline-none"
+          >
+            <div class="vle-mascot-bob">
+            <svg class="vle-mascot-svg h-[264px] w-[264px] overflow-visible" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Waving Right Wing (animated pivot at shoulder) -->
+              <g class="vle-mascot-wing">
+                <path d="M202 182 C214 156, 232 130, 250 137 C262 142, 260 168, 240 187 C226 200, 206 198, 202 182 Z" fill="#2563EB" />
+                <path d="M210 180 C219 162, 233 144, 245 147 C252 149, 250 167, 236 180" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+              </g>
+
+              <!-- Cute Rounded Feet -->
+              <ellipse cx="114" cy="248" rx="18" ry="10" fill="#F59E0B" />
+              <ellipse cx="166" cy="248" rx="18" ry="10" fill="#F59E0B" />
+
+              <!-- Chubby Owl Body & Cute Ear Tufts -->
+              <path d="M84 90 C78 66, 92 60, 106 74 C118 68, 130 66, 140 66 C150 66, 162 68, 174 74 C188 60, 202 66, 196 90 C216 112, 224 146, 220 182 C215 224, 184 248, 140 248 C96 248, 65 224, 60 182 C56 146, 64 112, 84 90 Z" fill="#3B82F6" />
+              <!-- Soft Bottom Shading -->
+              <path d="M62 184 C68 224, 98 246, 140 246 C182 246, 212 224, 218 184 C208 214, 180 232, 140 232 C100 232, 72 214, 62 184 Z" fill="#2563EB" opacity="0.52" />
+
+              <!-- Warm Cream Belly + Feather Arcs -->
+              <ellipse cx="140" cy="194" rx="54" ry="44" fill="#FFFFFF" />
+              <path d="M120 184 Q125 190 130 184 M135 184 Q140 190 145 184 M150 184 Q155 190 160 184" stroke="#BFDBFE" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M128 198 Q133 204 138 198 M142 198 Q147 204 152 198" stroke="#BFDBFE" stroke-width="2.6" stroke-linecap="round" />
+
+              <!-- Cute Owl Face Eye-Mask -->
+              <circle cx="114" cy="128" r="31" fill="#FFFFFF" />
+              <circle cx="166" cy="128" r="31" fill="#FFFFFF" />
+
+              <!-- Rosy Blush Cheeks -->
+              <ellipse class="vle-mascot-blush" cx="89" cy="144" rx="10" ry="6" fill="#FDA4AF" opacity="0.82" />
+              <ellipse class="vle-mascot-blush" cx="191" cy="144" rx="10" ry="6" fill="#FDA4AF" opacity="0.82" />
+
+              <!-- Open Shiny Glossy Eyes (idle / focus) -->
+              <g class="vle-eyes-open">
+                <g class="vle-pupils">
+                  <circle cx="114" cy="128" r="14" fill="#0F172A" />
+                  <circle cx="109" cy="123" r="5" fill="#FFFFFF" />
+                  <circle cx="119" cy="132" r="2.2" fill="#FFFFFF" opacity="0.85" />
+                  <circle cx="166" cy="128" r="14" fill="#0F172A" />
+                  <circle cx="161" cy="123" r="5" fill="#FFFFFF" />
+                  <circle cx="171" cy="132" r="2.2" fill="#FFFFFF" opacity="0.85" />
+                </g>
+              </g>
+
+              <!-- Happy Curved Blink / Joy Eyes (natural blink / happy) -->
+              <g class="vle-eyes-blink">
+                <path d="M101 130 Q114 118 127 130" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
+                <path d="M153 130 Q166 118 179 130" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- Shy Closed Eyes (when typing hidden password) -->
+              <g class="vle-eyes-shy">
+                <path d="M101 126 Q114 138 127 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
+                <path d="M153 126 Q166 138 179 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- Playful Peek Eyes (when showing password) -->
+              <g class="vle-eyes-peek">
+                <path d="M101 126 Q114 138 127 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none" />
+                <circle cx="170" cy="128" r="13.5" fill="#0F172A" />
+                <circle cx="166" cy="123" r="4.8" fill="#FFFFFF" />
+                <circle cx="175" cy="132" r="2" fill="#FFFFFF" opacity="0.85" />
+              </g>
+
+              <!-- Tiny Cute Rounded Beak -->
+              <path d="M133 139 C137 135, 143 135, 147 139 C149 142, 144 150, 140 151 C136 150, 131 142, 133 139 Z" fill="#F59E0B" />
+
+              <!-- Left Resting Wing + Cute Mini Study Notebook -->
+              <path d="M62 152 C44 166, 46 200, 68 210 C78 214, 86 202, 82 184 C78 168, 70 154, 62 152 Z" fill="#2563EB" />
+              <g transform="translate(36 178) rotate(-14)">
+                <rect x="0" y="0" width="38" height="44" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5" />
+                <rect x="0" y="0" width="9" height="44" rx="4" fill="#60A5FA" />
+                <path d="M15 14 H31 M15 22 H28 M15 30 H24" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- Cute Tilted Graduation Cap + Swaying Golden Tassel -->
+              <g transform="translate(140 62) rotate(-8)">
+                <path d="M-24 2 C-16 12, 16 12, 24 2 L20 -10 L-20 -10 Z" fill="#1E3A8A" />
+                <path d="M0 -24 L42 -9 L0 5 L-42 -9 Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2" stroke-linejoin="round" />
+                <circle cx="0" cy="-10" r="3.5" fill="#FBBF24" />
+                <g class="vle-mascot-tassel">
+                  <path d="M0 -10 Q24 -6 32 10" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                  <circle cx="32" cy="12" r="4" fill="#F59E0B" />
+                </g>
+              </g>
+            </svg>
+            </div>
+          </div>
+
+          <!-- Soft Ground Shadow Synced to Bobbing -->
+          <div aria-hidden="true" class="vle-mascot-shadow pointer-events-none absolute bottom-[6px] h-[18px] w-[132px] rounded-full bg-[#60a5fa]/35 blur-[8px]"></div>
+        </div>
+      </div>
+
+      <!-- Minimal Friendly Caption -->
+      <div class="relative z-10 space-y-[6px] text-center">
+        <h2 class="text-[22px] font-bold leading-[30px] tracking-[-0.3px] text-[#0f172a]">
+          Biến khóa học VLE thành tài liệu ôn thi
+        </h2>
+        <p class="mx-auto max-w-[440px] text-[14px] leading-[22px] text-[#475569]">
+          Quét bài giảng vle.hcmue.edu.vn và xuất 1 tệp Markdown gọn sạch chỉ trong vài phút.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Column: Bảng đăng nhập · Login Card (Figma 22:606 — Single-step VLE Direct Login, No Register, No Cookie UI) -->
+    <section class="vle-modal-card flex w-full max-w-[480px] flex-col justify-center rounded-[20px] px-[28px] py-[34px] sm:px-[42px] sm:py-[40px] lg:h-[620px] lg:w-[480px] lg:shrink-0">
+      <!-- Mobile Brand Header -->
+      <div class="mb-5 flex items-center gap-[10px] lg:hidden">
+        <img
+          src="/assets/brand/logo-pb.svg"
+          alt="Logo PB — VLE-Tool"
+          width="36"
+          height="36"
+          class="block h-[36px] w-[36px] shrink-0 rounded-[9px] drop-shadow-[0_2px_6px_rgba(15,23,42,0.16)]"
+        />
+        <span class="text-[18px] font-semibold text-[#0f172a]">VLE-Tool</span>
+        <span class="rounded-[6px] bg-[#dbeafe] px-[7px] py-[2px] text-[12px] font-semibold text-[#2563eb]">HCMUE</span>
+      </div>
+
+      <!-- Direct VLE Sign-In Badge -->
+      <div class="inline-flex w-fit items-center gap-[6px] rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-[10px] py-[4px]">
+        <span class="h-[6px] w-[6px] rounded-full bg-[#2563eb]"></span>
+        <span class="text-[12px] font-semibold leading-[16px] text-[#1d4ed8]">
+          VLE-Tool HCMUE · Đăng nhập 1 bước
+        </span>
+      </div>
+
+      <div class="mt-[16px] space-y-[4px]">
+        <h1 class="vle-page-title">Chào mừng trở lại</h1>
+        <p class="text-[14px] leading-[22px] text-[#475569]">
+          Đăng nhập trực tiếp bằng tài khoản <strong>vle.hcmue.edu.vn</strong> — tự động liên kết phiên và đồng bộ khóa học.
+        </p>
+      </div>
+
+      <div id="auth-alert" class="mt-4 hidden rounded-[8px] border px-3.5 py-2.5 text-[13px] font-medium" role="alert"></div>
+      <p id="caps-warning" class="mt-2 hidden text-[12px] font-medium text-amber-600">
+        Lưu ý: Phím Caps Lock đang bật.
+      </p>
+
+      <!-- Single Direct VLE Account Form -->
+      <form id="login-form" class="mt-[22px] space-y-[16px]">
+        <div class="space-y-[6px]">
+          <label for="login-username" class="block text-[12px] font-semibold leading-[16px] text-[#0f172a]">
+            Tài khoản VLE (MSSV hoặc Email HCMUE)
+          </label>
+          <input
+            id="login-username"
+            type="text"
+            autocomplete="username"
+            required
+            placeholder="VD: 4801104001 hoặc phuc.bui@student.hcmue.edu.vn"
+            class="vle-input"
+          />
+        </div>
+
+        <div class="space-y-[6px]">
+          <div class="flex items-center justify-between">
+            <label for="login-password" class="block text-[12px] font-semibold leading-[16px] text-[#0f172a]">
+              Mật khẩu VLE
+            </label>
+            <button
+              type="button"
+              data-toggle-password="login-password"
+              class="text-[12px] font-semibold leading-[16px] text-[#2563eb] hover:underline"
+            >
+              Hiện
+            </button>
+          </div>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="••••••••••••"
+            class="vle-input"
+          />
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-[8px] text-[12px] leading-[18px] text-[#475569]">
+          <input
+            id="login-auto-sync"
+            type="checkbox"
+            checked
+            class="h-[16px] w-[16px] rounded-[4px] border-[#cbd5e1] accent-[#2563eb]"
+          />
+          <span>Tự động đồng bộ <strong>My Courses</strong> sau khi đăng nhập</span>
+        </label>
+
+        <button id="btn-vle-login-submit" type="submit" class="vle-btn-primary h-[42px] w-full font-medium">
+          Đăng nhập &amp; Liên kết VLE
+        </button>
+      </form>
+
+      <!-- Security Note (Figma 22:633) -->
+      <div class="mt-[22px] flex items-start gap-[10px] rounded-[8px] border border-[#e2e8f0] bg-[#f1f5f9] px-[14px] py-[12px]">
+        <img src="/assets/figma/icon-info.svg" alt="" width="16" height="16" class="mt-0.5 h-[16px] w-[16px] shrink-0" />
+        <p class="text-[12px] leading-[18px] text-[#475569]">
+          <strong>Bảo mật Zero-Plaintext:</strong> Mật khẩu VLE chỉ dùng 1 lần trên RAM để xác thực với
+          <code class="text-[11px] text-[#1d4ed8]">vle.hcmue.edu.vn</code> rồi xóa sạch ngay; phiên mã hóa AES-256 tự hủy sau 30 phút.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (Figma 22:488) -->
+  <footer class="relative z-10 mt-7 text-center text-[12px] leading-[18px] text-[#475569]">
+    VLE-Tool · Hỗ trợ ôn tập khóa học Trường ĐH Sư phạm TP.HCM (vle.hcmue.edu.vn)
+  </footer>
 
   <script type="module" src="/js/login.js"></script>
 </body>
