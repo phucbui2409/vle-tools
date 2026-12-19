@@ -16,49 +16,41 @@ function setMascotState(state) {
   if (mascotEl) mascotEl.setAttribute("data-mascot-state", state);
 }
 
-function triggerMascotHop() {
-  if (!mascotEl) return;
-  mascotEl.classList.remove("is-hopping");
-  void mascotEl.offsetWidth;
-  mascotEl.classList.add("is-hopping");
-  setMascotState("happy");
-  window.setTimeout(() => {
-    mascotEl.classList.remove("is-hopping");
-    if (mascotEl.getAttribute("data-mascot-state") === "happy") {
-      setMascotState("idle");
-    }
-  }, 1100);
+function syncMascotEyes() {
+  const passInp = document.getElementById("login-password");
+  const isShown = passInp && passInp.type === "text";
+  setMascotState(isShown ? "idle" : "peek");
 }
 
 function bindMascotInteractions() {
-  const userInp = document.getElementById("login-username");
-  const passInp = document.getElementById("login-password");
+  if (!mascotEl) return;
+  syncMascotEyes();
 
-  userInp?.addEventListener("focus", () => {
-    setMascotState("focus");
+  const pupilGroups = mascotEl.querySelectorAll(".vle-pupils");
+  const MAX_OFFSET = 7;
+
+  document.addEventListener("mousemove", (e) => {
+    const rect = mascotEl.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const eyeCenterX = rect.left + rect.width * 0.5;
+    const eyeCenterY = rect.top + rect.height * 0.46;
+    const dx = e.clientX - eyeCenterX;
+    const dy = e.clientY - eyeCenterY;
+    const dist = Math.hypot(dx, dy) || 1;
+    const scale = Math.min(MAX_OFFSET, dist / 28) / dist;
+    const tx = (dx * scale).toFixed(2);
+    const ty = (dy * scale).toFixed(2);
+
+    pupilGroups.forEach((g) => {
+      g.style.transform = `translate(${tx}px, ${ty}px)`;
+    });
   });
 
-  passInp?.addEventListener("focus", () => {
-    setMascotState(passInp.type === "text" ? "peek" : "shy");
-  });
-
-  const resetIfBlurred = () => {
-    window.setTimeout(() => {
-      const active = document.activeElement;
-      if (active !== userInp && active !== passInp && !active?.hasAttribute?.("data-toggle-password")) {
-        setMascotState("idle");
-      }
-    }, 60);
-  };
-  userInp?.addEventListener("blur", resetIfBlurred);
-  passInp?.addEventListener("blur", resetIfBlurred);
-
-  mascotEl?.addEventListener("click", triggerMascotHop);
-  mascotEl?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      triggerMascotHop();
-    }
+  document.addEventListener("mouseleave", () => {
+    pupilGroups.forEach((g) => {
+      g.style.transform = "translate(0px, 0px)";
+    });
   });
 }
 
@@ -100,7 +92,7 @@ function bindPasswordToggles() {
       input.type = showing ? "password" : "text";
       btn.textContent = showing ? "Hiện" : "Ẩn";
       if (targetId === "login-password") {
-        setMascotState(showing ? "shy" : "peek");
+        syncMascotEyes();
       }
     });
   });
@@ -158,7 +150,7 @@ async function init() {
       window.location.replace(res.user?.vai_tro === "admin" ? "/admin.html" : "/index.html");
     } catch (err) {
       passwordInput.value = "";
-      setMascotState("idle");
+      syncMascotEyes();
       showAlert(err.message || "Đăng nhập VLE thất bại.");
     } finally {
       submitBtn.disabled = false;
